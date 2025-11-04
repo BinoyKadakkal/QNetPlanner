@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/NetSense">
+        <file>icon.png</file>
+    </qresource>
+</RCC>
+

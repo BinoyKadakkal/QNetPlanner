@@ -57,7 +57,12 @@ class NetSense:
             return
 
         # --- Extract point coordinates ---
-        gateways = [(f.geometry().asPoint(), f["Height"]) for f in gateway_layer.getFeatures()]
+        gateways = []
+        for f in gateway_layer.getFeatures():
+            attrs = f.attributes()
+            field_names = [f.name() for f in gateway_layer.fields()]
+            height = f["Height"] if "Height" in field_names else 10  # default height = 10 m
+            gateways.append((f.geometry().asPoint(), height))
         water_sensors = [f.geometry().asPoint() for f in water_layer.getFeatures()]
         humidity_sensors = [f.geometry().asPoint() for f in humidity_layer.getFeatures()]
 
