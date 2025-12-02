@@ -999,3 +999,404 @@ Traceback (most recent call last):
   File "/home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/optimization.py", line 12, in <listcomp>
     all_sensor_ids = set(sum([v["visible_sensors"] for v in coverage_map.values()], []))
 KeyError: 'visible_sensors'
+2025-11-29 17:30:00,323 - INFO - Unloading NetSense plugin
+2025-11-29 17:30:00,323 - INFO - NetSense plugin unloaded
+2025-11-30 18:54:08,739 - INFO - Initializing NetSense plugin
+2025-11-30 18:54:08,748 - INFO - NetSenseDialog initialized
+2025-11-30 18:54:08,749 - DEBUG - UI setup completed and buttons ready to connect
+2025-11-30 18:54:08,749 - DEBUG - Button signal connections established
+2025-11-30 18:54:08,749 - INFO - Adding NetSense plugin to QGIS GUI
+2025-11-30 18:54:08,749 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-11-30 18:54:08,752 - INFO - NetSense plugin successfully added to GUI
+2025-11-30 22:30:06,404 - INFO - Unloading NetSense plugin
+2025-11-30 22:30:06,404 - INFO - NetSense plugin unloaded
+2025-11-30 22:44:58,120 - INFO - Initializing NetSense plugin
+2025-11-30 22:44:58,121 - INFO - NetSenseDialog initialized
+2025-11-30 22:44:58,121 - DEBUG - UI setup completed and buttons ready to connect
+2025-11-30 22:44:58,122 - DEBUG - Button signal connections established
+2025-11-30 22:44:58,122 - INFO - Adding NetSense plugin to QGIS GUI
+2025-11-30 22:44:58,122 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-11-30 22:44:58,122 - INFO - NetSense plugin successfully added to GUI
+2025-11-30 23:25:18,625 - INFO - Initializing NetSense plugin
+2025-11-30 23:25:18,626 - INFO - NetSenseDialog initialized
+2025-11-30 23:25:18,626 - DEBUG - UI setup completed and buttons ready to connect
+2025-11-30 23:25:18,627 - DEBUG - Button signal connections established
+2025-11-30 23:25:18,627 - INFO - Adding NetSense plugin to QGIS GUI
+2025-11-30 23:25:18,627 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-11-30 23:25:18,627 - INFO - NetSense plugin successfully added to GUI
+2025-12-01 01:03:21,397 - INFO - Unloading NetSense plugin
+2025-12-01 01:03:21,398 - INFO - NetSense plugin unloaded
+2025-12-01 10:32:53,164 - INFO - Initializing NetSense plugin
+2025-12-01 10:32:53,172 - INFO - NetSenseDialog initialized
+2025-12-01 10:32:53,172 - DEBUG - UI setup completed and buttons ready to connect
+2025-12-01 10:32:53,172 - DEBUG - Button signal connections established
+2025-12-01 10:32:53,172 - INFO - Adding NetSense plugin to QGIS GUI
+2025-12-01 10:32:53,172 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-12-01 10:32:53,175 - INFO - NetSense plugin successfully added to GUI
+2025-12-01 14:56:18,825 - INFO - Unloading NetSense plugin
+2025-12-01 14:56:18,826 - INFO - NetSense plugin unloaded
+2025-12-01 15:05:21,807 - INFO - Initializing NetSense plugin
+2025-12-01 15:05:21,808 - INFO - NetSenseDialog initialized
+2025-12-01 15:05:21,808 - DEBUG - UI setup completed and buttons ready to connect
+2025-12-01 15:05:21,808 - DEBUG - Button signal connections established
+2025-12-01 15:05:21,808 - INFO - Adding NetSense plugin to QGIS GUI
+2025-12-01 15:05:21,808 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-12-01 15:05:21,808 - INFO - NetSense plugin successfully added to GUI
+2025-12-01 15:05:30,149 - INFO - NetSense plugin run started
+2025-12-01 15:05:32,086 - INFO - User canceled the dialog, exiting plugin
+2025-12-01 15:05:37,789 - INFO - NetSense plugin run started
+2025-12-01 15:05:40,759 - INFO - Gateway file selection started
+2025-12-01 15:05:51,351 - INFO - Gateway file selected: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson
+2025-12-01 15:05:53,534 - INFO - Water sensor file selection started
+2025-12-01 15:05:57,528 - INFO - Water sensor file selected: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson
+2025-12-01 15:05:59,295 - INFO - Humidity sensor file selection started
+2025-12-01 15:06:01,641 - INFO - Humidity sensor file selected: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson
+2025-12-01 15:06:03,096 - INFO - DEM file selection started
+2025-12-01 15:06:06,686 - INFO - DEM file selected: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-01 15:06:08,827 - INFO - Gateway: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson, Water: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson, Humidity: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson, DEM: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-01 15:06:08,834 - INFO - Progress bar displayed - analysis started
+2025-12-01 15:06:08,834 - INFO - Starting viewshed analysis...
+2025-12-01 15:06:08,834 - INFO - === Viewshed Analysis Started ===
+2025-12-01 15:06:08,834 - INFO - Gateway file: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson
+2025-12-01 15:06:08,834 - INFO - Water file: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson
+2025-12-01 15:06:08,834 - INFO - Humidity file: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson
+2025-12-01 15:06:08,834 - INFO - DEM file: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-01 15:06:08,897 - INFO - All layers loaded successfully
+2025-12-01 15:06:08,897 - WARNING - CRS mismatch detected — reprojecting layer
+2025-12-01 15:06:08,906 - WARNING - CRS mismatch detected — reprojecting layer
+2025-12-01 15:06:08,913 - INFO - Processing gateway 5 at (649272.4462348494, 1164066.03921941)
+2025-12-01 15:06:08,913 - WARNING - Gateway 5 missing 'Height'. Using default=10m
+2025-12-01 15:06:08,913 - INFO - Running viewshed for gateway 5
+2025-12-01 15:06:09,266 - INFO - Gateway 5 visible:
+2025-12-01 15:06:09,266 - INFO -   Water sensors: []
+2025-12-01 15:06:09,266 - INFO -   Humidity sensors: [9, 10]
+2025-12-01 15:06:09,267 - INFO - Processing gateway 1 at (647078.7441495796, 1164323.7921330694)
+2025-12-01 15:06:09,267 - WARNING - Gateway 1 missing 'Height'. Using default=10m
+2025-12-01 15:06:09,267 - INFO - Running viewshed for gateway 1
+2025-12-01 15:06:09,467 - INFO - Gateway 1 visible:
+2025-12-01 15:06:09,467 - INFO -   Water sensors: [11]
+2025-12-01 15:06:09,467 - INFO -   Humidity sensors: [9]
+2025-12-01 15:06:09,467 - INFO - Processing gateway 2 at (647838.749197993, 1163937.1476508419)
+2025-12-01 15:06:09,467 - WARNING - Gateway 2 missing 'Height'. Using default=10m
+2025-12-01 15:06:09,467 - INFO - Running viewshed for gateway 2
+2025-12-01 15:06:09,638 - INFO - Gateway 2 visible:
+2025-12-01 15:06:09,638 - INFO -   Water sensors: [3, 4]
+2025-12-01 15:06:09,638 - INFO -   Humidity sensors: [2, 9]
+2025-12-01 15:06:09,638 - INFO - Processing gateway 3 at (645811.7398341004, 1165072.2791372736)
+2025-12-01 15:06:09,638 - WARNING - Gateway 3 missing 'Height'. Using default=10m
+2025-12-01 15:06:09,639 - INFO - Running viewshed for gateway 3
+2025-12-01 15:06:09,815 - INFO - Gateway 3 visible:
+2025-12-01 15:06:09,816 - INFO -   Water sensors: [1, 2, 9, 12]
+2025-12-01 15:06:09,816 - INFO -   Humidity sensors: [3]
+2025-12-01 15:06:09,816 - INFO - Processing gateway 4 at (648327.2473363822, 1163719.2662558965)
+2025-12-01 15:06:09,816 - WARNING - Gateway 4 missing 'Height'. Using default=10m
+2025-12-01 15:06:09,816 - INFO - Running viewshed for gateway 4
+2025-12-01 15:06:09,988 - INFO - Gateway 4 visible:
+2025-12-01 15:06:09,988 - INFO -   Water sensors: [5, 6]
+2025-12-01 15:06:09,988 - INFO -   Humidity sensors: [2, 8, 9]
+2025-12-01 15:06:09,988 - INFO - === Viewshed Analysis Completed Successfully ===
+2025-12-01 15:06:09,989 - INFO - Coverage Map:
+{1: {'humidity': [9], 'water': [11]},
+ 2: {'humidity': [2, 9], 'water': [3, 4]},
+ 3: {'humidity': [3], 'water': [1, 2, 9, 12]},
+ 4: {'humidity': [2, 8, 9], 'water': [5, 6]},
+ 5: {'humidity': [9, 10], 'water': []}}
+2025-12-01 15:06:09,989 - INFO - Viewshed analysis completed.
+2025-12-01 15:06:09,994 - INFO - Starting optimization process...
+2025-12-01 15:06:09,994 - INFO - Optimization process started
+2025-12-01 15:06:09,994 - DEBUG - Number of gateways received: 5
+2025-12-01 15:06:09,995 - ERROR - Error during optimization: 'visible_sensors'
+2025-12-01 15:06:10,006 - ERROR - Optimization failed: 'visible_sensors'
+Traceback (most recent call last):
+  File "/home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/NetSense.py", line 84, in run
+    gateways, sensors = optimize_gateways_and_sensors(coverage_map)
+  File "/home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/optimization.py", line 12, in optimize_gateways_and_sensors
+    all_sensor_ids = set(sum([v["visible_sensors"] for v in coverage_map.values()], []))
+  File "/home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/optimization.py", line 12, in <listcomp>
+    all_sensor_ids = set(sum([v["visible_sensors"] for v in coverage_map.values()], []))
+KeyError: 'visible_sensors'
+2025-12-01 16:30:10,778 - INFO - Unloading NetSense plugin
+2025-12-01 16:30:10,779 - INFO - NetSense plugin unloaded
+2025-12-01 16:30:15,872 - INFO - Initializing NetSense plugin
+2025-12-01 16:30:15,873 - INFO - NetSenseDialog initialized
+2025-12-01 16:30:15,873 - DEBUG - UI setup completed and buttons ready to connect
+2025-12-01 16:30:15,873 - DEBUG - Button signal connections established
+2025-12-01 16:30:15,873 - INFO - Adding NetSense plugin to QGIS GUI
+2025-12-01 16:30:15,873 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-12-01 16:30:15,874 - INFO - NetSense plugin successfully added to GUI
+2025-12-01 16:30:22,377 - INFO - NetSense plugin run started
+2025-12-01 16:30:23,497 - INFO - Gateway file selection started
+2025-12-01 16:30:29,918 - INFO - Gateway file selected: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson
+2025-12-01 16:30:32,235 - INFO - Water sensor file selection started
+2025-12-01 16:30:35,714 - INFO - Water sensor file selected: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson
+2025-12-01 16:30:37,313 - INFO - Humidity sensor file selection started
+2025-12-01 16:30:42,049 - INFO - Humidity sensor file selected: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson
+2025-12-01 16:30:45,838 - INFO - DEM file selection started
+2025-12-01 16:30:52,040 - INFO - DEM file selected: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-01 16:30:53,604 - INFO - Gateway: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson, Water: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson, Humidity: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson, DEM: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-01 16:30:53,611 - INFO - Progress bar displayed - analysis started
+2025-12-01 16:30:53,611 - INFO - Starting viewshed analysis...
+2025-12-01 16:30:53,612 - INFO - === Viewshed Analysis Started ===
+2025-12-01 16:30:53,612 - INFO - Gateway file: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson
+2025-12-01 16:30:53,612 - INFO - Water file: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson
+2025-12-01 16:30:53,612 - INFO - Humidity file: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson
+2025-12-01 16:30:53,612 - INFO - DEM file: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-01 16:30:53,673 - INFO - All layers loaded successfully
+2025-12-01 16:30:53,673 - WARNING - CRS mismatch detected — reprojecting layer
+2025-12-01 16:30:53,683 - WARNING - CRS mismatch detected — reprojecting layer
+2025-12-01 16:30:53,686 - INFO - Processing gateway 5 at (649272.4462348494, 1164066.03921941)
+2025-12-01 16:30:53,686 - WARNING - Gateway 5 missing 'Height'. Using default=10m
+2025-12-01 16:30:53,686 - INFO - Running viewshed for gateway 5
+2025-12-01 16:30:53,918 - INFO - Gateway 5 visible:
+2025-12-01 16:30:53,919 - INFO -   Water sensors: []
+2025-12-01 16:30:53,919 - INFO -   Humidity sensors: [9, 10]
+2025-12-01 16:30:53,919 - INFO - Processing gateway 1 at (647078.7441495796, 1164323.7921330694)
+2025-12-01 16:30:53,919 - WARNING - Gateway 1 missing 'Height'. Using default=10m
+2025-12-01 16:30:53,919 - INFO - Running viewshed for gateway 1
+2025-12-01 16:30:54,123 - INFO - Gateway 1 visible:
+2025-12-01 16:30:54,123 - INFO -   Water sensors: [11]
+2025-12-01 16:30:54,123 - INFO -   Humidity sensors: [9]
+2025-12-01 16:30:54,123 - INFO - Processing gateway 2 at (647838.749197993, 1163937.1476508419)
+2025-12-01 16:30:54,123 - WARNING - Gateway 2 missing 'Height'. Using default=10m
+2025-12-01 16:30:54,123 - INFO - Running viewshed for gateway 2
+2025-12-01 16:30:54,296 - INFO - Gateway 2 visible:
+2025-12-01 16:30:54,296 - INFO -   Water sensors: [3, 4]
+2025-12-01 16:30:54,297 - INFO -   Humidity sensors: [2, 9]
+2025-12-01 16:30:54,297 - INFO - Processing gateway 3 at (645811.7398341004, 1165072.2791372736)
+2025-12-01 16:30:54,297 - WARNING - Gateway 3 missing 'Height'. Using default=10m
+2025-12-01 16:30:54,297 - INFO - Running viewshed for gateway 3
+2025-12-01 16:30:54,470 - INFO - Gateway 3 visible:
+2025-12-01 16:30:54,470 - INFO -   Water sensors: [1, 2, 9, 12]
+2025-12-01 16:30:54,470 - INFO -   Humidity sensors: [3]
+2025-12-01 16:30:54,470 - INFO - Processing gateway 4 at (648327.2473363822, 1163719.2662558965)
+2025-12-01 16:30:54,470 - WARNING - Gateway 4 missing 'Height'. Using default=10m
+2025-12-01 16:30:54,470 - INFO - Running viewshed for gateway 4
+2025-12-01 16:30:54,639 - INFO - Gateway 4 visible:
+2025-12-01 16:30:54,639 - INFO -   Water sensors: [5, 6]
+2025-12-01 16:30:54,639 - INFO -   Humidity sensors: [2, 8, 9]
+2025-12-01 16:30:54,639 - INFO - === Viewshed Analysis Completed Successfully ===
+2025-12-01 16:30:54,640 - INFO - Coverage Map:
+{1: {'humidity': [9], 'water': [11]},
+ 2: {'humidity': [2, 9], 'water': [3, 4]},
+ 3: {'humidity': [3], 'water': [1, 2, 9, 12]},
+ 4: {'humidity': [2, 8, 9], 'water': [5, 6]},
+ 5: {'humidity': [9, 10], 'water': []}}
+2025-12-01 16:30:54,640 - INFO - Viewshed analysis completed.
+2025-12-01 16:30:54,645 - INFO - Starting optimization process...
+2025-12-01 16:30:54,645 - INFO - Optimization process started
+2025-12-01 16:30:54,645 - DEBUG - Number of gateways received: 5
+2025-12-01 16:30:54,645 - DEBUG - Unique water sensor IDs: [1, 2, 3, 4, 5, 6, 9, 11, 12]
+2025-12-01 16:30:54,645 - DEBUG - Unique humidity sensor IDs: [2, 3, 8, 9, 10]
+2025-12-01 16:30:54,646 - DEBUG - Water sensor 1 covered by gateways: [3]
+2025-12-01 16:30:54,646 - DEBUG - Water sensor 2 covered by gateways: [3]
+2025-12-01 16:30:54,646 - DEBUG - Water sensor 3 covered by gateways: [2]
+2025-12-01 16:30:54,646 - DEBUG - Water sensor 4 covered by gateways: [2]
+2025-12-01 16:30:54,646 - DEBUG - Water sensor 5 covered by gateways: [4]
+2025-12-01 16:30:54,646 - DEBUG - Water sensor 6 covered by gateways: [4]
+2025-12-01 16:30:54,647 - DEBUG - Water sensor 9 covered by gateways: [3]
+2025-12-01 16:30:54,647 - DEBUG - Water sensor 11 covered by gateways: [1]
+2025-12-01 16:30:54,647 - DEBUG - Water sensor 12 covered by gateways: [3]
+2025-12-01 16:30:54,647 - DEBUG - Humidity sensor 2 covered by gateways: [2, 4]
+2025-12-01 16:30:54,647 - DEBUG - Humidity sensor 3 covered by gateways: [3]
+2025-12-01 16:30:54,647 - DEBUG - Humidity sensor 8 covered by gateways: [4]
+2025-12-01 16:30:54,647 - DEBUG - Humidity sensor 9 covered by gateways: [5, 1, 2, 4]
+2025-12-01 16:30:54,647 - DEBUG - Humidity sensor 10 covered by gateways: [5]
+2025-12-01 16:30:54,647 - INFO - Solving optimization model...
+2025-12-01 16:30:54,706 - INFO - Solver status: 1
+2025-12-01 16:30:54,706 - INFO - Selected gateways: [4]
+2025-12-01 16:30:54,706 - INFO - Selected water sensors: [6]
+2025-12-01 16:30:54,706 - INFO - Selected humidity sensors: [9]
+2025-12-01 16:30:54,706 - INFO - Optimization completed. Selected gateways: [4], sensors: {'water': [6], 'humidity': [9]}
+2025-12-01 16:31:35,597 - INFO - ✅ NetSense run completed successfully.
+2025-12-01 17:17:08,909 - INFO - Unloading NetSense plugin
+2025-12-01 17:17:08,909 - INFO - NetSense plugin unloaded
+2025-12-01 17:17:12,497 - INFO - Initializing NetSense plugin
+2025-12-01 17:18:13,512 - INFO - Initializing NetSense plugin
+2025-12-01 17:27:27,399 - INFO - Initializing NetSense plugin
+2025-12-01 17:27:27,401 - INFO - NetSenseDialog initialized
+2025-12-01 17:27:27,401 - DEBUG - UI setup completed and buttons ready to connect
+2025-12-01 17:27:27,401 - DEBUG - Button signal connections established
+2025-12-01 17:27:27,401 - INFO - Adding NetSense plugin to QGIS GUI
+2025-12-01 17:27:27,401 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-12-01 17:27:27,401 - INFO - NetSense plugin successfully added to GUI
+2025-12-01 17:27:32,840 - INFO - NetSense plugin run started
+2025-12-01 17:27:35,385 - INFO - Gateway file selection started
+2025-12-01 17:27:43,063 - INFO - Gateway file selected: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson
+2025-12-01 17:27:46,882 - INFO - Water sensor file selection started
+2025-12-01 17:27:50,106 - INFO - Water sensor file selected: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson
+2025-12-01 17:27:51,376 - INFO - Humidity sensor file selection started
+2025-12-01 17:27:53,749 - INFO - Humidity sensor file selected: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson
+2025-12-01 17:27:55,476 - INFO - DEM file selection started
+2025-12-01 17:27:59,567 - INFO - DEM file selected: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-01 17:28:08,300 - INFO - Gateway: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson, Water: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson, Humidity: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson, DEM: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-01 17:28:08,300 - INFO - Requested selection: water_to_select=2, humidity_to_select=3
+2025-12-01 17:28:08,307 - INFO - Progress bar displayed - analysis started
+2025-12-01 17:28:08,307 - INFO - Starting viewshed analysis...
+2025-12-01 17:28:08,307 - INFO - === Viewshed Analysis Started ===
+2025-12-01 17:28:08,308 - INFO - Gateway file: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson
+2025-12-01 17:28:08,308 - INFO - Water file: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson
+2025-12-01 17:28:08,308 - INFO - Humidity file: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson
+2025-12-01 17:28:08,308 - INFO - DEM file: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-01 17:28:08,366 - INFO - All layers loaded successfully
+2025-12-01 17:28:08,367 - WARNING - CRS mismatch detected — reprojecting layer
+2025-12-01 17:28:08,376 - WARNING - CRS mismatch detected — reprojecting layer
+2025-12-01 17:28:08,382 - INFO - Processing gateway 5 at (649272.4462348494, 1164066.03921941)
+2025-12-01 17:28:08,383 - WARNING - Gateway 5 missing 'Height'. Using default=10m
+2025-12-01 17:28:08,383 - INFO - Running viewshed for gateway 5
+2025-12-01 17:28:08,619 - INFO - Gateway 5 visible:
+2025-12-01 17:28:08,619 - INFO -   Water sensors: []
+2025-12-01 17:28:08,619 - INFO -   Humidity sensors: [9, 10]
+2025-12-01 17:28:08,619 - INFO - Processing gateway 1 at (647078.7441495796, 1164323.7921330694)
+2025-12-01 17:28:08,620 - WARNING - Gateway 1 missing 'Height'. Using default=10m
+2025-12-01 17:28:08,620 - INFO - Running viewshed for gateway 1
+2025-12-01 17:28:08,803 - INFO - Gateway 1 visible:
+2025-12-01 17:28:08,803 - INFO -   Water sensors: [11]
+2025-12-01 17:28:08,803 - INFO -   Humidity sensors: [9]
+2025-12-01 17:28:08,804 - INFO - Processing gateway 2 at (647838.749197993, 1163937.1476508419)
+2025-12-01 17:28:08,804 - WARNING - Gateway 2 missing 'Height'. Using default=10m
+2025-12-01 17:28:08,804 - INFO - Running viewshed for gateway 2
+2025-12-01 17:28:08,982 - INFO - Gateway 2 visible:
+2025-12-01 17:28:08,983 - INFO -   Water sensors: [3, 4]
+2025-12-01 17:28:08,983 - INFO -   Humidity sensors: [2, 9]
+2025-12-01 17:28:08,983 - INFO - Processing gateway 3 at (645811.7398341004, 1165072.2791372736)
+2025-12-01 17:28:08,983 - WARNING - Gateway 3 missing 'Height'. Using default=10m
+2025-12-01 17:28:08,983 - INFO - Running viewshed for gateway 3
+2025-12-01 17:28:09,133 - INFO - Gateway 3 visible:
+2025-12-01 17:28:09,133 - INFO -   Water sensors: [1, 2, 9, 12]
+2025-12-01 17:28:09,134 - INFO -   Humidity sensors: [3]
+2025-12-01 17:28:09,134 - INFO - Processing gateway 4 at (648327.2473363822, 1163719.2662558965)
+2025-12-01 17:28:09,134 - WARNING - Gateway 4 missing 'Height'. Using default=10m
+2025-12-01 17:28:09,134 - INFO - Running viewshed for gateway 4
+2025-12-01 17:28:09,300 - INFO - Gateway 4 visible:
+2025-12-01 17:28:09,300 - INFO -   Water sensors: [5, 6]
+2025-12-01 17:28:09,300 - INFO -   Humidity sensors: [2, 8, 9]
+2025-12-01 17:28:09,300 - INFO - === Viewshed Analysis Completed Successfully ===
+2025-12-01 17:28:09,301 - INFO - Coverage Map:
+{1: {'humidity': [9], 'water': [11]},
+ 2: {'humidity': [2, 9], 'water': [3, 4]},
+ 3: {'humidity': [3], 'water': [1, 2, 9, 12]},
+ 4: {'humidity': [2, 8, 9], 'water': [5, 6]},
+ 5: {'humidity': [9, 10], 'water': []}}
+2025-12-01 17:28:09,301 - INFO - Viewshed analysis completed.
+2025-12-01 17:28:09,305 - INFO - Starting optimization process...
+2025-12-01 17:28:09,306 - INFO - Optimization process started
+2025-12-01 17:28:09,306 - DEBUG - Number of gateways received: 5
+2025-12-01 17:28:09,306 - DEBUG - Unique water sensor IDs: [1, 2, 3, 4, 5, 6, 9, 11, 12]
+2025-12-01 17:28:09,306 - DEBUG - Unique humidity sensor IDs: [2, 3, 8, 9, 10]
+2025-12-01 17:28:09,306 - DEBUG - Water sensor 1 covered by gateways: [3]
+2025-12-01 17:28:09,306 - DEBUG - Water sensor 2 covered by gateways: [3]
+2025-12-01 17:28:09,307 - DEBUG - Water sensor 3 covered by gateways: [2]
+2025-12-01 17:28:09,307 - DEBUG - Water sensor 4 covered by gateways: [2]
+2025-12-01 17:28:09,307 - DEBUG - Water sensor 5 covered by gateways: [4]
+2025-12-01 17:28:09,307 - DEBUG - Water sensor 6 covered by gateways: [4]
+2025-12-01 17:28:09,307 - DEBUG - Water sensor 9 covered by gateways: [3]
+2025-12-01 17:28:09,307 - DEBUG - Water sensor 11 covered by gateways: [1]
+2025-12-01 17:28:09,307 - DEBUG - Water sensor 12 covered by gateways: [3]
+2025-12-01 17:28:09,307 - DEBUG - Humidity sensor 2 covered by gateways: [2, 4]
+2025-12-01 17:28:09,307 - DEBUG - Humidity sensor 3 covered by gateways: [3]
+2025-12-01 17:28:09,307 - DEBUG - Humidity sensor 8 covered by gateways: [4]
+2025-12-01 17:28:09,307 - DEBUG - Humidity sensor 9 covered by gateways: [5, 1, 2, 4]
+2025-12-01 17:28:09,307 - DEBUG - Humidity sensor 10 covered by gateways: [5]
+2025-12-01 17:28:09,307 - INFO - Solving optimization model...
+2025-12-01 17:28:09,325 - INFO - Solver status: 1
+2025-12-01 17:28:09,325 - INFO - Selected gateways: [4]
+2025-12-01 17:28:09,325 - INFO - Selected water sensors: [5, 6]
+2025-12-01 17:28:09,325 - INFO - Selected humidity sensors: [2, 8, 9]
+2025-12-01 17:28:09,325 - INFO - Optimization completed. Selected gateways: [4], sensors: {'water': [5, 6], 'humidity': [2, 8, 9]}
+2025-12-01 17:28:28,078 - INFO - ✅ NetSense run completed successfully.
+2025-12-01 17:28:33,600 - INFO - Unloading NetSense plugin
+2025-12-01 17:28:33,600 - INFO - NetSense plugin unloaded
+2025-12-02 10:46:24,946 - INFO - Initializing NetSense plugin
+2025-12-02 10:46:24,954 - INFO - NetSenseDialog initialized
+2025-12-02 10:46:24,954 - DEBUG - UI setup completed and buttons ready to connect
+2025-12-02 10:46:24,954 - DEBUG - Button signal connections established
+2025-12-02 10:46:24,954 - INFO - Adding NetSense plugin to QGIS GUI
+2025-12-02 10:46:24,954 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-12-02 10:46:24,957 - INFO - NetSense plugin successfully added to GUI
+2025-12-02 10:59:54,402 - INFO - NetSense plugin run started
+2025-12-02 10:59:56,725 - INFO - Gateway file selection started
+2025-12-02 10:59:59,716 - WARNING - Gateway file selection cancelled
+2025-12-02 11:00:52,435 - INFO - Gateway file selection started
+2025-12-02 11:01:13,586 - INFO - Gateway file selected: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson
+2025-12-02 11:01:15,021 - INFO - Water sensor file selection started
+2025-12-02 11:01:18,947 - INFO - Water sensor file selected: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson
+2025-12-02 11:01:20,231 - INFO - Humidity sensor file selection started
+2025-12-02 11:01:22,796 - INFO - Humidity sensor file selected: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson
+2025-12-02 11:01:24,563 - INFO - DEM file selection started
+2025-12-02 11:01:28,080 - INFO - DEM file selected: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-02 11:01:35,168 - INFO - Gateway: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson, Water: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson, Humidity: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson, DEM: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-02 11:01:35,169 - INFO - Requested selection: water_to_select=3, humidity_to_select=5
+2025-12-02 11:01:35,181 - INFO - Progress bar displayed - analysis started
+2025-12-02 11:01:35,181 - INFO - Starting viewshed analysis...
+2025-12-02 11:01:35,181 - INFO - === Viewshed Analysis Started ===
+2025-12-02 11:01:35,181 - INFO - Gateway file: /home/icfoss/Desktop/Peechi-kfri/Gateway Locations.geojson
+2025-12-02 11:01:35,182 - INFO - Water file: /home/icfoss/Desktop/Peechi-kfri/Test/water.geojson
+2025-12-02 11:01:35,182 - INFO - Humidity file: /home/icfoss/Desktop/Peechi-kfri/Test/humidity.geojson
+2025-12-02 11:01:35,182 - INFO - DEM file: /home/icfoss/Desktop/Peechi-kfri/AP_05086_FBS_F0190_RT1.dem.tif
+2025-12-02 11:01:35,268 - INFO - All layers loaded successfully
+2025-12-02 11:01:35,268 - WARNING - CRS mismatch detected — reprojecting layer
+2025-12-02 11:01:35,280 - WARNING - CRS mismatch detected — reprojecting layer
+2025-12-02 11:01:35,287 - INFO - Processing gateway 5 at (649272.4462348494, 1164066.03921941)
+2025-12-02 11:01:35,287 - WARNING - Gateway 5 missing 'Height'. Using default=10m
+2025-12-02 11:01:35,287 - INFO - Running viewshed for gateway 5
+2025-12-02 11:01:35,670 - INFO - Gateway 5 visible:
+2025-12-02 11:01:35,671 - INFO -   Water sensors: []
+2025-12-02 11:01:35,671 - INFO -   Humidity sensors: [9, 10]
+2025-12-02 11:01:35,671 - INFO - Processing gateway 1 at (647078.7441495796, 1164323.7921330694)
+2025-12-02 11:01:35,671 - WARNING - Gateway 1 missing 'Height'. Using default=10m
+2025-12-02 11:01:35,671 - INFO - Running viewshed for gateway 1
+2025-12-02 11:01:35,904 - INFO - Gateway 1 visible:
+2025-12-02 11:01:35,904 - INFO -   Water sensors: [11]
+2025-12-02 11:01:35,904 - INFO -   Humidity sensors: [9]
+2025-12-02 11:01:35,904 - INFO - Processing gateway 2 at (647838.749197993, 1163937.1476508419)
+2025-12-02 11:01:35,904 - WARNING - Gateway 2 missing 'Height'. Using default=10m
+2025-12-02 11:01:35,904 - INFO - Running viewshed for gateway 2
+2025-12-02 11:01:36,109 - INFO - Gateway 2 visible:
+2025-12-02 11:01:36,109 - INFO -   Water sensors: [3, 4]
+2025-12-02 11:01:36,109 - INFO -   Humidity sensors: [2, 9]
+2025-12-02 11:01:36,110 - INFO - Processing gateway 3 at (645811.7398341004, 1165072.2791372736)
+2025-12-02 11:01:36,110 - WARNING - Gateway 3 missing 'Height'. Using default=10m
+2025-12-02 11:01:36,110 - INFO - Running viewshed for gateway 3
+2025-12-02 11:01:36,330 - INFO - Gateway 3 visible:
+2025-12-02 11:01:36,331 - INFO -   Water sensors: [1, 2, 9, 12]
+2025-12-02 11:01:36,331 - INFO -   Humidity sensors: [3]
+2025-12-02 11:01:36,331 - INFO - Processing gateway 4 at (648327.2473363822, 1163719.2662558965)
+2025-12-02 11:01:36,331 - WARNING - Gateway 4 missing 'Height'. Using default=10m
+2025-12-02 11:01:36,331 - INFO - Running viewshed for gateway 4
+2025-12-02 11:01:36,564 - INFO - Gateway 4 visible:
+2025-12-02 11:01:36,564 - INFO -   Water sensors: [5, 6]
+2025-12-02 11:01:36,564 - INFO -   Humidity sensors: [2, 8, 9]
+2025-12-02 11:01:36,565 - INFO - === Viewshed Analysis Completed Successfully ===
+2025-12-02 11:01:36,565 - INFO - Coverage Map:
+{1: {'humidity': [9], 'water': [11]},
+ 2: {'humidity': [2, 9], 'water': [3, 4]},
+ 3: {'humidity': [3], 'water': [1, 2, 9, 12]},
+ 4: {'humidity': [2, 8, 9], 'water': [5, 6]},
+ 5: {'humidity': [9, 10], 'water': []}}
+2025-12-02 11:01:36,566 - INFO - Viewshed analysis completed.
+2025-12-02 11:01:36,572 - INFO - Starting optimization process...
+2025-12-02 11:01:36,572 - INFO - Optimization process started
+2025-12-02 11:01:36,573 - DEBUG - Number of gateways received: 5
+2025-12-02 11:01:36,573 - DEBUG - Unique water sensor IDs: [1, 2, 3, 4, 5, 6, 9, 11, 12]
+2025-12-02 11:01:36,573 - DEBUG - Unique humidity sensor IDs: [2, 3, 8, 9, 10]
+2025-12-02 11:01:36,574 - DEBUG - Water sensor 1 covered by gateways: [3]
+2025-12-02 11:01:36,574 - DEBUG - Water sensor 2 covered by gateways: [3]
+2025-12-02 11:01:36,574 - DEBUG - Water sensor 3 covered by gateways: [2]
+2025-12-02 11:01:36,575 - DEBUG - Water sensor 4 covered by gateways: [2]
+2025-12-02 11:01:36,575 - DEBUG - Water sensor 5 covered by gateways: [4]
+2025-12-02 11:01:36,575 - DEBUG - Water sensor 6 covered by gateways: [4]
+2025-12-02 11:01:36,575 - DEBUG - Water sensor 9 covered by gateways: [3]
+2025-12-02 11:01:36,575 - DEBUG - Water sensor 11 covered by gateways: [1]
+2025-12-02 11:01:36,575 - DEBUG - Water sensor 12 covered by gateways: [3]
+2025-12-02 11:01:36,575 - DEBUG - Humidity sensor 2 covered by gateways: [2, 4]
+2025-12-02 11:01:36,575 - DEBUG - Humidity sensor 3 covered by gateways: [3]
+2025-12-02 11:01:36,575 - DEBUG - Humidity sensor 8 covered by gateways: [4]
+2025-12-02 11:01:36,576 - DEBUG - Humidity sensor 9 covered by gateways: [5, 1, 2, 4]
+2025-12-02 11:01:36,576 - DEBUG - Humidity sensor 10 covered by gateways: [5]
+2025-12-02 11:01:36,576 - INFO - Solving optimization model...
+2025-12-02 11:01:36,619 - INFO - Solver status: 1
+2025-12-02 11:01:36,619 - INFO - Selected gateways: [5, 3, 4]
+2025-12-02 11:01:36,619 - INFO - Selected water sensors: [1, 2, 12]
+2025-12-02 11:01:36,619 - INFO - Selected humidity sensors: [2, 3, 8, 9, 10]
+2025-12-02 11:01:36,619 - INFO - Optimization completed. Selected gateways: [5, 3, 4], sensors: {'water': [1, 2, 12], 'humidity': [2, 3, 8, 9, 10]}
+2025-12-02 11:13:04,680 - INFO - ✅ NetSense run completed successfully.

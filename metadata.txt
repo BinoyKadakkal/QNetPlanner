@@ -1,11 +1,12 @@
 [general]
 name=NetSense
-qgisMinimumVersion=3.16
-description=Optimize IoT gateway and sensor placement based on coverage, DEM, and cost using viewshed analysis and ILP optimization.
-version=1.0.0
+description=Optimizes IoT gateway and sensor placement using viewshed analysis and ILP optimization
+version=1.0
+qgisMinimumVersion=3.0
 author=Binoy C
 email=your_email@example.com
+about=This plugin calculates optimal gateway and sensor placement using DEM-based visibility and integer linear programming.
 category=Analysis
 icon=icon.png
-about=NetSense computes line-of-sight (viewshed) from possible gateway locations using DEM data, identifies sensor coverage, and optimizes network deployment using integer linear programming.
-
+homepage=https://github.com/your-repo/netsense
+tracker=https://github.com/your-repo/netsense/issues

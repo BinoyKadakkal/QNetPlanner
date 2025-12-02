@@ -51,8 +51,12 @@ class NetSense:
         humidity_file = self.dlg.humidityPath.text()
         dem_file = self.dlg.demPath.text()
 
-        logger.info(f"Gateway: {gateway_file}, Water: {water_file}, Humidity: {humidity_file}, DEM: {dem_file}")
+        # NEW: read desired sensor counts from UI
+        water_to_select = self.dlg.waterCountSpin.value()
+        humidity_to_select = self.dlg.humidityCountSpin.value()
 
+        logger.info(f"Gateway: {gateway_file}, Water: {water_file}, Humidity: {humidity_file}, DEM: {dem_file}")
+        logger.info(f"Requested selection: water_to_select={water_to_select}, "f"humidity_to_select={humidity_to_select}")
         if not (gateway_file and water_file and humidity_file and dem_file):
             logger.warning("Missing one or more input files. Aborting.")
             QMessageBox.warning(None, "Missing Input", "Please select all input files.")
@@ -81,7 +85,14 @@ class NetSense:
 
         try:
             logger.info("Starting optimization process...")
-            gateways, sensors = optimize_gateways_and_sensors(coverage_map)
+            # Treat 0 as "no exact requirement" → use >=1 fallback
+            water_arg = water_to_select if water_to_select > 0 else None
+            humidity_arg = humidity_to_select if humidity_to_select > 0 else None
+
+            gateways, sensors = optimize_gateways_and_sensors(
+                coverage_map,
+                water_to_select=water_arg,
+                humidity_to_select=humidity_arg)
             logger.info(f"Optimization completed. Selected gateways: {gateways}, sensors: {sensors}")
             self.iface.messageBar().pushMessage("NetSense", "Optimization completed successfully.", level=Qgis.Success, duration=5)
         except Exception as e:
