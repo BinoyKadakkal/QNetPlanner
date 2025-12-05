@@ -4,6 +4,7 @@ from qgis.core import (
     QgsVectorLayer,
     QgsProcessingFeedback,
     QgsProcessingFeatureSourceDefinition,
+    QgsPointXY,
     QgsRaster,
     QgsCoordinateTransform,
     QgsProject,
@@ -15,13 +16,12 @@ from .logger import logger
 from pprint import pformat
 
 
-
 def reproject_if_needed(layer, target_crs):
     """Reprojects a vector layer to match target CRS."""
     if layer.crs() == target_crs:
         return layer
 
-    logger.warning("CRS mismatch detected — reprojecting layer")
+    logger.warning(f"CRS mismatch detected — reprojecting layer {layer.name() if hasattr(layer,'name') else layer}")
 
     result = processing.run(
         "native:reprojectlayer",
@@ -36,149 +36,238 @@ def reproject_if_needed(layer, target_crs):
 
 def safe_point_from_geometry(geom):
     """Extract a point safely even if geometry is multipoint or has Z/M."""
-    if geom.type() == QgsWkbTypes.PointGeometry:
-        return geom.asPoint()
-    else:
-        # fallback: take centroid for polygons/multipoints
-        return geom.centroid().asPoint()
+    try:
+        if geom.type() == QgsWkbTypes.PointGeometry:
+            # asPoint works for Point, returns QgsPointXY or QgsPoint
+            return geom.asPoint()
+        else:
+            # fallback: take centroid for polygons/multipoints
+            return geom.centroid().asPoint()
+    except Exception:
+        # final fallback: use bounding box center
+        bbox = geom.boundingBox()
+        return QgsPointXY((bbox.xMinimum() + bbox.xMaximum()) / 2.0, (bbox.yMinimum() + bbox.yMaximum()) / 2.0)
 
 
-def run_viewshed_analysis(gateway_file, water_file, humidity_file, dem_file):
+def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
     """
-    Computes viewshed for each gateway and identifies which sensors are visible.
-    
-    RETURNS:
-        coverage_map = {
-            gateway_id: {
-                "water": [...],
-                "humidity": [...]
-            }
-        }
-    """
+    gateway_file: path to gateway vector layer
+    sensor_files_dict: {stype: [file1, file2, ...]}
+    dem_file: path to DEM raster
 
+    Returns:
+      coverage_map: {gw_id: {stype: [global_sensor_id,...], ...}, ...}
+      reverse_sensor_map: {global_id: (stype, orig_feature_id)}
+      gateway_positions: {gw_id: (x,y)}
+      sensor_positions: {global_sensor_id: (x,y)}
+      viewshed_paths: {gw_id: path_to_vs.tif}
+      gateway_attr_costs: {gw_id: attr_cost (1..10) or None}
+      sensor_attr_costs: {global_sensor_id: attr_cost (1..10) or None}
+    """
     logger.info("=== Viewshed Analysis Started ===")
     logger.info(f"Gateway file: {gateway_file}")
-    logger.info(f"Water file: {water_file}")
-    logger.info(f"Humidity file: {humidity_file}")
+    logger.info(f"Sensor files dict: {pformat(sensor_files_dict)}")
     logger.info(f"DEM file: {dem_file}")
 
-    # ----------------------------------------
-    # Load layers
-    # ----------------------------------------
+    # load gateway layer
     gateways = QgsVectorLayer(gateway_file, "gateways", "ogr")
-    water = QgsVectorLayer(water_file, "water_sensors", "ogr")
-    humidity = QgsVectorLayer(humidity_file, "humidity_sensors", "ogr")
-    dem = QgsRasterLayer(dem_file, "DEM")
-
     if not gateways.isValid():
-        raise Exception("❌ Invalid gateway file")
-    if not water.isValid():
-        raise Exception("❌ Invalid water sensor file")
-    if not humidity.isValid():
-        raise Exception("❌ Invalid humidity sensor file")
+        raise Exception("Invalid gateway layer")
+
+    dem = QgsRasterLayer(dem_file, "DEM")
     if not dem.isValid():
-        raise Exception("❌ Invalid DEM raster")
+        raise Exception("Invalid DEM")
 
-    logger.info("All layers loaded successfully")
+    # load all sensor layers and combine features
+    sensors_by_type = {}  # stype -> list of QgsVectorLayer
+    for stype, files in sensor_files_dict.items():
+        sensors_by_type[stype] = []
+        for f in files:
+            vl = QgsVectorLayer(f, f"{stype}", "ogr")
+            if not vl.isValid():
+                logger.warning("Sensor layer invalid: %s", f)
+            else:
+                sensors_by_type[stype].append(vl)
+                logger.info("Loaded sensor layer %s for type %s (features=%d)", f, stype, vl.featureCount())
 
-    # Ensure CRS match DEM
+    # ensure CRS match DEM: reproject layers if needed
     target_crs = dem.crs()
     gateways = reproject_if_needed(gateways, target_crs)
-    water = reproject_if_needed(water, target_crs)
-    humidity = reproject_if_needed(humidity, target_crs)
+    for stype, layers in list(sensors_by_type.items()):
+        reprojected = []
+        for l in layers:
+            rl = reproject_if_needed(l, target_crs)
+            reprojected.append(rl)
+        sensors_by_type[stype] = reprojected
 
     coverage_map = {}
-    feedback = QgsProcessingFeedback()
+    reverse_sensor_map = {}
+    gateway_positions = {}
+    sensor_positions = {}
+    viewshed_paths = {}
+    gateway_attr_costs = {}
+    sensor_attr_costs = {}
 
-    # ----------------------------------------
-    # Process each gateway
-    # ----------------------------------------
+    # Build an aggregate sensors list with global ids
+    next_sensor_id = 1
+    for stype, layers in sensors_by_type.items():
+        for layer in layers:
+            if not layer.isValid():
+                logger.warning("Skipping invalid sensor layer for type %s", stype)
+                continue
+            logger.info("Processing sensor layer: %s (type=%s) features=%d", layer.name(), stype, layer.featureCount())
+            for feat in layer.getFeatures():
+                geom = feat.geometry()
+                if geom is None:
+                    logger.warning("Sensor feature %s has no geometry, skipping", feat.id())
+                    continue
+                # Accept point-type geometries
+                # some layers might have multipoint -- safe_point_from_geometry handles it
+                pt = safe_point_from_geometry(geom)
+                if pt is None:
+                    logger.warning("Could not get point for sensor feature %s, skipping", feat.id())
+                    continue
+                sensor_positions[next_sensor_id] = (float(pt.x()), float(pt.y()))
+                reverse_sensor_map[next_sensor_id] = (stype, feat.id())
+                # read attribute 'cost' if present (case-insensitive)
+                attr_cost = None
+                for fn in feat.fields().names():
+                    if fn.lower() == "cost":
+                        try:
+                            v = feat[fn]
+                            attr_cost = float(v) if v is not None else None
+                        except Exception:
+                            attr_cost = None
+                        break
+                sensor_attr_costs[next_sensor_id] = attr_cost
+                next_sensor_id += 1
+
+    logger.info("Total sensors discovered: %d", len(sensor_positions))
+
+    # Process gateways, compute viewsheds and find visible sensors
     for gw in gateways.getFeatures():
-
         gw_id = gw.id()
         geom = gw.geometry()
-
+        if geom is None:
+            logger.warning("Gateway feature %s has no geometry, skipping", gw_id)
+            continue
         if geom.type() != QgsWkbTypes.PointGeometry:
-            logger.error(f"Gateway feature {gw_id} is not POINT")
-            raise Exception("Gateway layer must contain POINT geometries")
+            raise Exception("Gateways must be POINT layer")
+        pt = safe_point_from_geometry(geom)
+        x = float(pt.x()); y = float(pt.y())
+        gateway_positions[gw_id] = (x, y)
 
-        point = safe_point_from_geometry(geom)
-        x = float(point.x())
-        y = float(point.y())
+        # read gateway attribute cost (case-insensitive)
+        gw_attr_cost = None
+        for fn in gw.fields().names():
+            if fn.lower() == "cost":
+                try:
+                    v = gw[fn]
+                    gw_attr_cost = float(v) if v is not None else None
+                except Exception:
+                    gw_attr_cost = None
+                break
+        gateway_attr_costs[gw_id] = gw_attr_cost
 
+        # observer height: try Height field (case-insensitive) else default to 10
+        obs_height = None
+        for fn in gw.fields().names():
+            if fn.lower() == "height":
+                try:
+                    obs_height = float(gw[fn]) if gw[fn] is not None else 10.0
+                except Exception:
+                    obs_height = 10.0
+                break
+        if obs_height is None:
+            obs_height = 10.0
 
-        logger.info(f"Processing gateway {gw_id} at ({x}, {y})")
-
-        # Height field check
-        if "Height" in gw.fields().names():
-            obs_height = gw["Height"]
-        else:
-            obs_height = 10  # default fallback
-            logger.warning(f"Gateway {gw_id} missing 'Height'. Using default=10m")
+        logger.info("Processing gateway %s at (%.6f, %.6f) obs_height=%s", gw_id, x, y, obs_height)
 
         out_path = f"/tmp/viewshed_{gw_id}.tif"
-
-        # ----------------------------------------
-        # Run GDAL Viewshed
-        # ----------------------------------------
         params = {
-            'INPUT': dem_file,
+            'INPUT': dem,
             'BAND': 1,
-            # ✅ OBSERVER as string "x,y" instead of QgsPointXY
             'OBSERVER': f"{x},{y}",
             'OBSERVER_HEIGHT': float(obs_height),
             'TARGET_HEIGHT': 1.0,
-            'MAX_DISTANCE': 10000.0,        # adjust as needed
+            'MAX_DISTANCE': 10000.0,
             'OUTPUT': out_path
         }
 
         try:
-            logger.info(f"Running viewshed for gateway {gw_id}")
-            processing.run("gdal:viewshed", params, feedback=feedback)
+            processing.run("gdal:viewshed", params)
         except Exception as e:
-            logger.error(f"❌ Viewshed failed for gateway {gw_id}: {str(e)}")
-            raise
+            logger.error("Viewshed failed for gw %s: %s", gw_id, e)
+            coverage_map[gw_id] = {stype: [] for stype in sensors_by_type.keys()}
+            viewshed_paths[gw_id] = None
+            continue
 
-        # Load viewshed raster
+        # load the viewshed raster once
         vs_raster = QgsRasterLayer(out_path, f"vs_{gw_id}")
-
         if not vs_raster.isValid():
-            raise Exception("❌ Viewshed raster invalid — check GDAL installation")
+            logger.error("Viewshed raster invalid for gw %s (path: %s)", gw_id, out_path)
+            coverage_map[gw_id] = {stype: [] for stype in sensors_by_type.keys()}
+            viewshed_paths[gw_id] = None
+            continue
 
-        provider = vs_raster.dataProvider()   # ✅ get provider once
+        viewshed_paths[gw_id] = out_path
 
-        # ----------------------------------------
-        # Determine visible sensors
-        # ----------------------------------------
-        visible_water = []
-        visible_humidity = []
+        visible_by_type = {stype: [] for stype in sensors_by_type.keys()}
 
+        # Pre-get data provider for identify
+        provider = vs_raster.dataProvider()
 
-        # Water sensor visibility
-        for sensor in water.getFeatures():
-            p = sensor.geometry().asPoint()
-            val, ok = provider.sample(p, 1)   # ✅ correct sampling
-            if ok and val == 255:             # 255 = visible in GDAL viewshed
-                visible_water.append(sensor.id())
+        # Diagnostic logging: DEM extent
+        dem_extent = dem.extent()
+        logger.debug("DEM extent: %s", dem_extent.toString())
 
-        # Humidity sensor visibility
-        for sensor in humidity.getFeatures():
-            p = sensor.geometry().asPoint()
-            val, ok = provider.sample(p, 1)
-            if ok and val == 255:
-                visible_humidity.append(sensor.id())
+        # Iterate all known sensor positions and sample
+        for sid, (sx, sy) in sensor_positions.items():
+            try:
+                # Check if sensor inside DEM extent (fast rejection)
+                if not dem_extent.contains(QgsPointXY(sx, sy)):
+                    logger.debug("Sensor %s at (%.6f,%.6f) outside DEM extent, skipping", sid, sx, sy)
+                    continue
 
-        coverage_map[gw_id] = {
-            "water": visible_water,
-            "humidity": visible_humidity
-        }
+                # Use provider.identify to sample the viewshed raster at the sensor point
+                ident = provider.identify(QgsPointXY(sx, sy), QgsRaster.IdentifyFormatValue)
+                if ident.isValid():
+                    results = ident.results()  # dict: band_index -> value
+                    # GDAL viewshed typically uses 255 = visible, 0 = not visible
+                    # Accept any positive non-zero value as visible, but prefer 255
+                    val = None
+                    if isinstance(results, dict) and len(results) > 0:
+                        # pick first band's value
+                        first_key = sorted(results.keys())[0]
+                        val = results[first_key]
+                    else:
+                        val = None
 
-        logger.info(f"Gateway {gw_id} visible:")
-        logger.info(f"  Water sensors: {visible_water}")
-        logger.info(f"  Humidity sensors: {visible_humidity}")
+                    if val is None:
+                        logger.debug("Sensor %s sampling returned None at viewshed for gw %s", sid, gw_id)
+                        continue
+
+                    # treat visible if val == 255 or val > 0
+                    if (isinstance(val, (int, float)) and (int(val) == 255 or float(val) > 0.0)):
+                        stype = reverse_sensor_map.get(sid, (None,))[0]
+                        if stype:
+                            visible_by_type[stype].append(sid)
+                            logger.debug("Sensor %s (type=%s) visible from gateway %s (sample=%s)", sid, stype, gw_id, val)
+                        else:
+                            logger.debug("Sensor %s visible but type unknown, sample=%s", sid, val)
+                else:
+                    # identify invalid (point outside viewshed extent?), log low-level debug
+                    logger.debug("Viewshed identify invalid for sensor %s at (%.6f,%.6f) gw %s", sid, sx, sy, gw_id)
+
+            except Exception as ex:
+                logger.exception("Error sampling viewshed at sensor %s for gw %s: %s", sid, gw_id, ex)
+                continue
+
+        coverage_map[gw_id] = visible_by_type
+        logger.info("Gateway %s visible:", gw_id)
+        for stype, lst in visible_by_type.items():
+            logger.info("  %s: %s", stype, lst)
 
     logger.info("=== Viewshed Analysis Completed Successfully ===")
-    logger.info(f"Coverage Map:\n{pformat(coverage_map)}")
-
-    return coverage_map
-
+    logger.info("Coverage Map:\n%s", pformat(coverage_map))
+    return coverage_map, reverse_sensor_map, gateway_positions, sensor_positions, viewshed_paths, gateway_attr_costs, sensor_attr_costs

@@ -1,190 +1,105 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>NetSenseDialogBase</class>
- <widget class="QDialog" name="NetSenseDialogBase">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>600</width>
-    <height>320</height>
-   </rect>
-  </property>
-  <property name="windowTitle">
-   <string>NetSense - IoT Gateway Optimizer</string>
-  </property>
+  <class>NetSenseDialogBase</class>
+  <widget class="QDialog" name="NetSenseDialogBase">
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>720</width>
+        <height>480</height>
+      </rect>
+    </property>
+    <property name="windowTitle">
+      <string>NetSense - IoT Gateway Optimizer</string>
+    </property>
 
-  <layout class="QVBoxLayout" name="verticalLayout">
+    <layout class="QVBoxLayout" name="verticalLayout">
 
-   <!-- Top grid: file inputs + counts -->
-   <item>
-    <layout class="QGridLayout" name="gridLayout">
+      <item>
+        <layout class="QGridLayout" name="gridLayout">
+          <!-- Gateway -->
+          <item row="0" column="0">
+            <widget class="QLabel" name="labelGateway">
+              <property name="text"><string>Gateway Locations (GeoJSON/Shapefile):</string></property>
+            </widget>
+          </item>
+          <item row="0" column="1">
+            <widget class="QLineEdit" name="gatewayPath"/>
+          </item>
+          <item row="0" column="2">
+            <widget class="QPushButton" name="gatewayBrowse">
+              <property name="text"><string>Browse</string></property>
+            </widget>
+          </item>
 
-     <!-- Gateway input -->
-     <item row="0" column="0">
-      <widget class="QLabel" name="labelGateway">
-       <property name="text">
-        <string>Gateway Locations (GeoJSON/Shapefile):</string>
-       </property>
-      </widget>
-     </item>
-     <item row="0" column="1">
-      <widget class="QLineEdit" name="gatewayPath"/>
-     </item>
-     <item row="0" column="2">
-      <widget class="QPushButton" name="gatewayBrowse">
-       <property name="text">
-        <string>Browse</string>
-       </property>
-      </widget>
-     </item>
+          <!-- DEM -->
+          <item row="1" column="0">
+            <widget class="QLabel" name="labelDEM">
+              <property name="text"><string>DEM Raster (GeoTIFF):</string></property>
+            </widget>
+          </item>
+          <item row="1" column="1">
+            <widget class="QLineEdit" name="demPath"/>
+          </item>
+          <item row="1" column="2">
+            <widget class="QPushButton" name="demBrowse">
+              <property name="text"><string>Browse</string></property>
+            </widget>
+          </item>
+        </layout>
+      </item>
 
-     <!-- Water sensor input -->
-     <item row="1" column="0">
-      <widget class="QLabel" name="labelWater">
-       <property name="text">
-        <string>Water Sensor Locations (GeoJSON/Shapefile):</string>
-       </property>
-      </widget>
-     </item>
-     <item row="1" column="1">
-      <widget class="QLineEdit" name="waterPath"/>
-     </item>
-     <item row="1" column="2">
-      <widget class="QPushButton" name="waterBrowse">
-       <property name="text">
-        <string>Browse</string>
-       </property>
-      </widget>
-     </item>
+      <!-- Sensor types area -->
+      <item>
+        <layout class="QVBoxLayout" name="sensorLayout">
+          <item>
+            <layout class="QHBoxLayout" name="sensorHeaderRow">
+              <item>
+                <widget class="QLabel" name="labelSensorTypes">
+                  <property name="text"><string>Sensor Types &amp; Files</string></property>
+                </widget>
+              </item>
+              <item>
+                <widget class="QPushButton" name="addSensorTypeBtn">
+                  <property name="text"><string>Add Sensor Type</string></property>
+                </widget>
+              </item>
+              <item>
+                <widget class="QPushButton" name="showLogButton">
+                  <property name="text"><string>Show Log</string></property>
+                </widget>
+              </item>
+            </layout>
+          </item>
 
-     <!-- Humidity sensor input -->
-     <item row="2" column="0">
-      <widget class="QLabel" name="labelHumidity">
-       <property name="text">
-        <string>Humidity Sensor Locations (GeoJSON/Shapefile):</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <widget class="QLineEdit" name="humidityPath"/>
-     </item>
-     <item row="2" column="2">
-      <widget class="QPushButton" name="humidityBrowse">
-       <property name="text">
-        <string>Browse</string>
-       </property>
-      </widget>
-     </item>
+          <item>
+            <widget class="QTableWidget" name="sensorTable">
+              <property name="columnCount"><number>5</number></property>
+              <property name="rowCount"><number>0</number></property>
+              <column><property name="text"><string>Sensor Type</string></property></column>
+              <column><property name="text"><string>Files</string></property></column>
+              <column><property name="text"><string>Browse</string></property></column>
+              <column><property name="text"><string>Select Count</string></property></column>
+              <column><property name="text"><string>Remove</string></property></column>
+              <property name="alternatingRowColors"><bool>true</bool></property>
+            </widget>
+          </item>
+        </layout>
+      </item>
 
-     <!-- DEM input -->
-     <item row="3" column="0">
-      <widget class="QLabel" name="labelDEM">
-       <property name="text">
-        <string>DEM Raster:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="1">
-      <widget class="QLineEdit" name="demPath"/>
-     </item>
-     <item row="3" column="2">
-      <widget class="QPushButton" name="demBrowse">
-       <property name="text">
-        <string>Browse</string>
-       </property>
-      </widget>
-     </item>
-
-     <!-- Number of water sensors to select -->
-     <item row="4" column="0">
-      <widget class="QLabel" name="labelWaterCount">
-       <property name="text">
-        <string>Number of Water Sensors to Select:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="4" column="1">
-      <widget class="QSpinBox" name="waterCountSpin">
-       <property name="minimum">
-        <number>0</number>
-       </property>
-       <property name="maximum">
-        <number>999</number>
-       </property>
-       <property name="value">
-        <number>0</number>
-       </property>
-      </widget>
-     </item>
-
-     <!-- Number of humidity sensors to select -->
-     <item row="5" column="0">
-      <widget class="QLabel" name="labelHumidityCount">
-       <property name="text">
-        <string>Number of Humidity Sensors to Select:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="5" column="1">
-      <widget class="QSpinBox" name="humidityCountSpin">
-       <property name="minimum">
-        <number>0</number>
-       </property>
-       <property name="maximum">
-        <number>999</number>
-       </property>
-       <property name="value">
-        <number>0</number>
-       </property>
-      </widget>
-     </item>
+      <!-- Buttons -->
+      <item>
+        <widget class="QDialogButtonBox" name="buttonBox">
+          <property name="standardButtons">
+            <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
+          </property>
+        </widget>
+      </item>
 
     </layout>
-   </item>
+  </widget>
 
-   <!-- Bottom row: Show Log + OK/Cancel -->
-   <item>
-    <layout class="QHBoxLayout" name="bottomLayout">
-
-     <!-- Show Log button on left -->
-     <item>
-      <widget class="QPushButton" name="showLogButton">
-       <property name="text">
-        <string>Show Log</string>
-       </property>
-      </widget>
-     </item>
-
-     <!-- Spacer in middle -->
-     <item>
-      <spacer name="horizontalSpacer">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
-     </item>
-
-     <!-- OK / Cancel on right -->
-     <item>
-      <widget class="QDialogButtonBox" name="buttonBox">
-       <property name="standardButtons">
-        <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
-       </property>
-      </widget>
-     </item>
-
-    </layout>
-   </item>
-
-  </layout>
- </widget>
- <resources/>
- <connections/>
+  <resources/>
+  <connections/>
 </ui>
