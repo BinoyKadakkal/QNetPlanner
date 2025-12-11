@@ -3,12 +3,16 @@ import os
 import traceback
 from qgis.PyQt.QtWidgets import QAction, QMessageBox
 from qgis.PyQt.QtGui import QIcon
+from qgis.core import QgsRasterLayer
 
 from .NetSense_dialog import NetSenseDialog
 from .processing_utils import run_viewshed_analysis, reproject_if_needed
 from .costs import compute_all_costs_pipeline
 from .optimization import generalized_optimizer
 from .logger import logger
+
+from qgis.PyQt import QtWidgets
+from .io_utils import save_results_geojson
 
 
 class NetSense:
@@ -94,6 +98,12 @@ class NetSense:
             if not sensor_files_dict or all(len(v) == 0 for v in sensor_files_dict.values()):
                 QMessageBox.warning(None, "Missing input", "Please add at least one sensor type and attach file(s).")
                 logger.warning("No sensor files provided")
+                return
+
+            dem = QgsRasterLayer(dem_file, "DEM")
+            if not dem.isValid():
+                QMessageBox.critical(None, "Invalid DEM", f"Could not load DEM: {dem_file}")
+                logger.error("DEM failed to load: %s", dem_file)
                 return
 
             # Run viewshed analysis
@@ -197,11 +207,127 @@ class NetSense:
             logger.debug("Selected gateways: %s", selected_gateways)
             logger.debug("Selected sensors: %s", selected_sensors)
 
-            QMessageBox.information(None, "NetSense Result", summary)
+            #QMessageBox.information(None, "NetSense Result", summary)
 
         except Exception as ex_main:
             # Catch-all
             logger.exception("Unhandled error in NetSense.run(): %s", ex_main)
             tb = traceback.format_exc()
             QMessageBox.critical(None, "NetSense Error", f"An unexpected error occurred:\n{ex_main}\n\n{tb}")
+            return
+
+
+                # Ask user where to save results (GeoJSON single file)
+        out_path, _ = QtWidgets.QFileDialog.getSaveFileName(
+            None,
+            "Save NetSense result (GeoJSON)",
+            "",
+            "GeoJSON (*.geojson *.json)"
+        )
+        if not out_path:
+            logger.info("User cancelled save dialog")
+            return
+
+        # Build assigned_map (best-effort: list of gateways covering each sensor from coverage_map)
+        assigned_map = {}
+        # coverage_map: {gw_id: {stype: [sensor_gid,...], ...}, ...}
+        for gw_id, stype_map in (coverage_map or {}).items():
+            for stype, gids in stype_map.items():
+                for gid in gids:
+                    # ensure gid is int-keyed
+                    try:
+                        gid_int = int(gid)
+                    except Exception:
+                        gid_int = gid
+                    assigned_map.setdefault(gid_int, set()).add(int(gw_id))
+
+        # convert sets to sorted lists (writer expects lists/strings)
+        for gid, s in list(assigned_map.items()):
+            assigned_map[gid] = sorted(list(s))
+
+        # -----------------------
+        # Normalize final cost dicts
+        # -----------------------
+        # sensor_costs_flat is expected to be {gid: cost}
+        final_sensor_costs = {}
+        if sensor_costs_flat:
+            for k, v in sensor_costs_flat.items():
+                try:
+                    final_sensor_costs[int(k)] = float(v) if v is not None else None
+                except Exception:
+                    final_sensor_costs[k] = v
+
+        # gateway_costs is expected to be {gw_id: cost} (or list). Normalize to dict int->float
+        final_gateway_costs = {}
+        if isinstance(gateway_costs, dict):
+            for k, v in gateway_costs.items():
+                try:
+                    final_gateway_costs[int(k)] = float(v) if v is not None else None
+                except Exception:
+                    final_gateway_costs[k] = v
+        elif isinstance(gateway_costs, (list, tuple)):
+            # map list entries to available gateway_positions order (best-effort)
+            gw_ids = list(gateway_positions.keys())
+            for idx, gw_id in enumerate(gw_ids):
+                if idx < len(gateway_costs):
+                    try:
+                        final_gateway_costs[int(gw_id)] = float(gateway_costs[idx])
+                    except Exception:
+                        final_gateway_costs[int(gw_id)] = gateway_costs[idx]
+                else:
+                    final_gateway_costs[int(gw_id)] = None
+        else:
+            # unknown structure: try scalar
+            try:
+                scalar = float(gateway_costs)
+                for gw_id in gateway_positions.keys():
+                    final_gateway_costs[int(gw_id)] = scalar
+            except Exception:
+                # leave empty mapping
+                for gw_id in gateway_positions.keys():
+                    final_gateway_costs[int(gw_id)] = None
+
+        # Debugging: inspect keys and missing matches
+        logger.debug("DEBUG: sample sensor_positions keys (first 10): %s", list(sensor_positions.keys())[:10])
+        logger.debug("DEBUG: sample final_sensor_costs keys (first 20): %s", list(final_sensor_costs.keys())[:20])
+        logger.debug("DEBUG: sample final_gateway_costs keys (first 20): %s", list(final_gateway_costs.keys())[:20])
+
+        # check key type mismatches (sensors)
+        sp_keys = set()
+        try:
+            sp_keys = set(int(k) for k in sensor_positions.keys())
+        except Exception:
+            sp_keys = set(sensor_positions.keys())
+        fc_keys = set()
+        try:
+            fc_keys = set(int(k) for k in final_sensor_costs.keys())
+        except Exception:
+            fc_keys = set(final_sensor_costs.keys())
+        missing = sp_keys - fc_keys
+        logger.debug("DEBUG: keys in sensor_positions not in final_sensor_costs (sample 10): %s", list(missing)[:10])
+
+        # Save results to GeoJSON
+        try:
+            saved = save_results_geojson(
+                out_geojson_path=out_path,
+                gateway_positions=gateway_positions,
+                gateway_attr_costs=gateway_attr_costs,
+                selected_gateways=selected_gateways,
+                sensor_positions=sensor_positions,
+                sensor_attr_costs=sensor_attr_costs,
+                selected_sensors=selected_sensors,
+                reverse_sensor_map=reverse_sensor_map,
+                coverage_map=coverage_map,
+                final_gateway_costs=final_gateway_costs,
+                final_sensor_costs=final_sensor_costs,
+                assigned_map=assigned_map,
+                crs=dem.crs(),
+                open_in_qgis=True,
+                iface=self.iface
+            )
+            QMessageBox.information(None, "NetSense", f"Results saved to:\n{saved}")
+            logger.info("Results saved to %s", saved)
+        except Exception as e:
+            logger.exception("Failed to save results geojson: %s", e)
+            QMessageBox.critical(None, "Save Failed", f"Failed to save results:\n{e}")
             return

@@ -1,5 +1,7 @@
 """
-Compute cost scores (1..10) for gateways and sensors.
+costs.py
+
+Compute cost scores (0..10) for gateways and sensors.
 
 Functions:
     - sample_dem_elevations(dem_path, points)
@@ -20,6 +22,8 @@ import numpy as np
 import os
 from math import sqrt
 from typing import Dict, Tuple, List, Optional
+from .logger import logger
+
 
 # ----------------------------
 # Low-level raster helpers
@@ -63,6 +67,7 @@ def sample_dem_elevations(dem_path: str, points: List[Tuple[float, float]]):
         else:
             elevs[i] = val
     ds = None
+
     return elevs
 
 def compute_viewshed_area(vs_path: str):
@@ -114,7 +119,7 @@ def _normalize_dict(values_dict: Dict, eps: float = 1e-9):
                 out[k] = float((v - vmin) / rng)
     return out
 
-def scale_to_0_10(norm_map: Dict, invert: bool = False):
+def scale_to_0_10(norm_map: Dict, invert: bool = False, min_cost:float=1e-6):
     """
     Convert normalized 0..1 map to 0..10 scale.
     If invert=True, higher normalized value -> LOWER cost (cost = 10*(1 - norm)).
@@ -126,7 +131,11 @@ def scale_to_0_10(norm_map: Dict, invert: bool = False):
         else:
             val = float(v)
             score = 10.0 * (1.0 - val) if invert else 10.0 * val
+            if score <= 0.0:
+                score =float(min_cost)
+            
             out[k] = float(round(score, 6))
+            
     return out
 
 # ----------------------------
@@ -153,6 +162,7 @@ def gateway_base_metrics(
         pts = [gateway_positions[g] for g in gw_ids]
         elevs = sample_dem_elevations(dem_path, pts)
         elev_map = {gw_ids[i]: elevs[i] for i in range(len(gw_ids))}
+
     else:
         elev_map = {g: None for g in gw_ids}
 
@@ -175,6 +185,7 @@ def gateway_base_metrics(
             'visible_pixel_count': pix_count,
             'visible_sensor_count': vis_count
         }
+    
     return metrics
 
 def sensor_base_metrics(
@@ -213,6 +224,7 @@ def sensor_base_metrics(
             'distances': distances,
             'min_distance_all_gws': min_d
         }
+    
     return metrics
 
 # ----------------------------
@@ -242,6 +254,14 @@ def compute_gateway_costs(metrics: Dict[int, Dict], weights: Optional[Dict[str, 
     carea = scale_to_0_10(narea, invert=True)
     ccount = scale_to_0_10(ncount, invert=True)
 
+    logger.info(f"gateway normalised elevation:{nelev}")
+    logger.info(f"gateway normalised viewshed area:{narea}")
+    logger.info(f"gateway normalised sensor_count:{ncount}")
+
+    logger.info(f"gateway scaled to 1-10 elevation:{celev}")
+    logger.info(f"gateway scaled to 1-10 viewshed area:{carea}")
+    logger.info(f"gateway scaled to 1-10 sensor_count:{ccount}")
+
     gw_costs = {}
     for gw in metrics.keys():
         parts = []
@@ -257,6 +277,8 @@ def compute_gateway_costs(metrics: Dict[int, Dict], weights: Optional[Dict[str, 
             continue
         combined = sum(p * (w / wsum) for p, w in parts)
         gw_costs[gw] = float(round(combined, 6))
+    
+    logger.info(f"final gateway costs:{gw_costs}")
     return gw_costs
 
 def compute_sensor_costs_for_selection(
@@ -291,19 +313,32 @@ def compute_sensor_costs_for_selection(
     # distance: nearer -> lower cost invert=True
     cdist = scale_to_0_10(ndist, invert=True)
 
+    logger.info(f"sensor normalised elevation:{nelev}")
+    logger.info(f"sensor normalised distance from gateway:{ndist}")
+
+    logger.info(f"sensor scaled to 1-10 elevation:{celev}")
+    logger.info(f"sensor scaled to 1-10 distance from gateway:{cdist}")
+    
+
     sensor_costs = {}
     for sid in sensor_metrics.keys():
         parts = []
         wsum = 0.0
         if 'elevation' in weights and celev.get(sid) is not None:
             parts.append((celev[sid], weights['elevation'])); wsum += weights['elevation']
+            logger.info(f"wsume:{wsum}")
         if 'distance' in weights and cdist.get(sid) is not None:
             parts.append((cdist[sid], weights['distance'])); wsum += weights['distance']
+            logger.info(f"wsumd:{wsum}")
         if wsum <= 0:
             sensor_costs[sid] = None
             continue
+
+        logger.info(f"parts:{parts}")
         combined = sum(p * (w / wsum) for p, w in parts)
         sensor_costs[sid] = float(round(combined, 6))
+    
+    logger.info(f"final sensor costs:{sensor_costs}")
     return sensor_costs
 
 # ----------------------------
@@ -330,11 +365,23 @@ def compute_all_costs_pipeline(
     gateway_attr_costs = gateway_attr_costs or {}
     sensor_attr_costs = sensor_attr_costs or {}
 
+
+
     gw_metrics = gateway_base_metrics(gateway_positions, dem_path=dem_path,
                                       viewshed_paths=viewshed_paths, coverage_map=coverage_map)
+    
+    logger.info(f"gateway factors:{gw_metrics}")
+    logger.info(f"gateway_other_costs:{gateway_attr_costs}")
+
+
     gw_comp_costs = compute_gateway_costs(gw_metrics, weights=gateway_weights)
 
     sensor_metrics = sensor_base_metrics(sensor_positions, dem_path=dem_path, gateway_positions=gateway_positions)
+   
+    
+    logger.info(f"sensor factors:{sensor_metrics}")
+    logger.info(f"sensor other costs:{sensor_attr_costs}")
+   
     if gateway_selection_for_sensor_distances is None:
         gateway_selection_for_sensor_distances = list(gateway_positions.keys())
 
@@ -361,39 +408,13 @@ def compute_all_costs_pipeline(
             final = comp
         sensor_final[sid] = float(max(0.0, min(10.0, final))) if final is not None else None
 
+
+    logger.info(f"gateway final cost:{gw_final}")
+    logger.info(f"senspr final cost:{sensor_final}")
+
     return {
         'gateway_metrics': gw_metrics,
         'gateway_costs': gw_final,
         'sensor_metrics': sensor_metrics,
         'sensor_costs': sensor_final
     }
-
-# ----------------------------
-# Example main (for quick test)
-# ----------------------------
-if __name__ == "__main__":
-    # small sanity check - replace with real file paths to run
-    dem = "/path/to/dem.tif"
-    gateway_positions = {1: (649272.4, 1164066.0), 2: (648900.0, 1163700.0)}
-    sensor_positions = {101: (649300.0, 1164070.0), 102: (648950.0, 1163720.0)}
-    # If you have viewshed rasters, pass them. Otherwise viewshed_area will be 0
-    vs_paths = {1: "/tmp/viewshed_1.tif", 2: "/tmp/viewshed_2.tif"}
-
-    # coverage_map usually created by run_viewshed_analysis; for test keep empty
-    coverage_map = {}
-
-    try:
-        out = compute_all_costs_pipeline(
-            dem_path=dem,
-            gateway_positions=gateway_positions,
-            sensor_positions=sensor_positions,
-            viewshed_paths=vs_paths,
-            coverage_map=coverage_map,
-            gateway_other_cost=0.5,
-            sensor_type_other_costs={},   # needs reverse_sensor_map to apply
-            reverse_sensor_map=None
-        )
-        print("Gateway costs:", out['gateway_costs'])
-        print("Sensor costs:", out['sensor_costs'])
-    except Exception as e:
-        print("Example run: error (expected if no DEM):", e)

@@ -92,6 +92,7 @@ def greedy_fallback(
     """
     logger.warning("Entering greedy fallback optimizer")
 
+
     select_counts = select_counts or {}
     # Build sensors_by_type and initialize selected sets
     sensors_by_type = {}
@@ -250,17 +251,19 @@ def generalized_optimizer(
     """
     logger.info("Starting generalized_optimizer")
 
+
     # Prepare flattened sensor list and sensor->type map
     sensor_global_ids = set()
     for stype, mapping in sensor_costs.items():
         sensor_global_ids.update(mapping.keys())
     sensor_global_ids = sorted(sensor_global_ids)
+    logger.info(f"sensor global ids:{sensor_global_ids}")
 
     sensor_gid_to_type = {}
     for stype, mapping in sensor_costs.items():
         for gid in mapping.keys():
             sensor_gid_to_type[gid] = stype
-
+    logger.info(f"sensor type: {sensor_gid_to_type}")
     # Build sensor -> covering gateways
     sensor_to_gateways: Dict[int, List[int]] = {gid: [] for gid in sensor_global_ids}
     for gw, stmap in coverage_map.items():

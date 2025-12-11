@@ -1,7 +1,7 @@
 [general]
 name=NetSense
 description=Optimizes IoT gateway and sensor placement using viewshed analysis and ILP optimization
-version=0.0
+version=1.0
 qgisMinimumVersion=3.0
 author=Binoy C
 email=your_email@example.com
