@@ -17,21 +17,37 @@ from pprint import pformat
 
 
 def reproject_if_needed(layer, target_crs):
-    """Reprojects a vector layer to match target CRS."""
+    """Reprojects a vector layer to match target CRS and logs attribute table."""
+
+    # Determine final layer
     if layer.crs() == target_crs:
-        return layer
+        final_layer = layer
+    else:
+        logger.warning(
+            f"CRS mismatch detected — reprojecting layer "
+            f"{layer.name() if hasattr(layer, 'name') else layer}"
+        )
 
-    logger.warning(f"CRS mismatch detected — reprojecting layer {layer.name() if hasattr(layer,'name') else layer}")
+        result = processing.run(
+            "native:reprojectlayer",
+            {
+                "INPUT": layer,
+                "TARGET_CRS": target_crs,
+                "OUTPUT": "memory:"
+            }
+        )
 
-    result = processing.run(
-        "native:reprojectlayer",
-        {
-            "INPUT": layer,
-            "TARGET_CRS": target_crs,
-            "OUTPUT": "memory:"
-        }
-    )
-    return result["OUTPUT"]
+        final_layer = result["OUTPUT"]
+
+    # ---- Log attribute table ----
+    field_names = [field.name() for field in final_layer.fields()]
+    logger.info(f"Attribute table fields: {field_names}")
+
+    for feature in final_layer.getFeatures():
+        attrs = {field: feature[field] for field in field_names}
+        logger.info(attrs)
+
+    return final_layer
 
 
 def safe_point_from_geometry(geom):
@@ -129,6 +145,8 @@ def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
                     continue
                 sensor_positions[next_sensor_id] = (float(pt.x()), float(pt.y()))
                 reverse_sensor_map[next_sensor_id] = (stype, feat.id())
+               
+
                 # read attribute 'cost' if present (case-insensitive)
                 attr_cost = None
                 for fn in feat.fields().names():
@@ -143,6 +161,8 @@ def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
                 next_sensor_id += 1
 
     logger.info("Total sensors discovered: %d", len(sensor_positions))
+    logger.info(f"processing_utils:sensor_positions:{sensor_positions}")
+    logger.info(f"processing_utils:reverse_sensor map:{reverse_sensor_map}")
 
     # Process gateways, compute viewsheds and find visible sensors
     for gw in gateways.getFeatures():

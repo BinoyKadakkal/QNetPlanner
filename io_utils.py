@@ -91,7 +91,7 @@ def save_results_geojson(
     fields.append(QgsField("feature_type", QVariant.String))  # "gateway" or "sensor"
     fields.append(QgsField("stype", QVariant.String))     # sensor type like sensor_1 (empty for gateway)
     fields.append(QgsField("orig_cost", QVariant.Double)) # final cost value for this feature
-    fields.append(QgsField("selected", QVariant.Int))     # 1 selected; 0 not selected
+    fields.append(QgsField("selected", QVariant.String))     # Yes Selected; no not selected
     fields.append(QgsField("gateways covering", QVariant.String))  # for sensors: comma-separated gateway ids that cover it
 
     prov.addAttributes(fields)
@@ -114,7 +114,7 @@ def save_results_geojson(
         else:
             final_g_cost = gateway_attr_costs.get(gw_id)
         f.setAttribute("orig_cost", float(final_g_cost) if final_g_cost is not None else None)
-        f.setAttribute("selected", 1 if gw_id in selected_gateways else 0)
+        f.setAttribute("selected", "yes" if gw_id in selected_gateways else "no")
         f.setAttribute("gateways covering", "")
         f.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(float(gx), float(gy))))
         feats.append(f)
@@ -158,7 +158,7 @@ def save_results_geojson(
         else:
             final_s_cost = sensor_attr_costs.get(gid)
         f.setAttribute("orig_cost", float(final_s_cost) if final_s_cost is not None else None)
-        f.setAttribute("selected", 1 if gid in selected_sensor_set else 0)
+        f.setAttribute("selected", "yes" if gid in selected_sensor_set else "no")
         covering = sensor_covering_gws.get(gid, set())
         cov_str = ",".join([str(int(x)) for x in sorted(list(covering))]) if covering else ""
         # if assigned_map provided and has mapping for this gid, append gateways from it
@@ -251,7 +251,7 @@ def save_results_gpkg(
     gw_fields = QgsFields()
     gw_fields.append(QgsField("gw_id", QVariant.Int))
     gw_fields.append(QgsField("orig_cost", QVariant.Double))
-    gw_fields.append(QgsField("selected", QVariant.Int))
+    gw_fields.append(QgsField("selected", QVariant.String))
     gw_layer.dataProvider().addAttributes(gw_fields)
     gw_layer.updateFields()
 
@@ -266,7 +266,7 @@ def save_results_gpkg(
         else:
             final_g_cost = gateway_attr_costs.get(gw_id)
         f.setAttribute("orig_cost", float(final_g_cost) if final_g_cost is not None else None)
-        f.setAttribute("selected", 1 if gw_id in selected_gateways else 0)
+        f.setAttribute("selected", "yes" if gw_id in selected_gateways else "no")
         f.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(x, y)))
         gw_feats.append(f)
     if gw_feats:
@@ -281,7 +281,7 @@ def save_results_gpkg(
     s_fields.append(QgsField("stype", QVariant.String))
     s_fields.append(QgsField("orig_fid", QVariant.Int))
     s_fields.append(QgsField("orig_cost", QVariant.Double))
-    s_fields.append(QgsField("selected", QVariant.Int))
+    s_fields.append(QgsField("selected", QVariant.String))
     s_fields.append(QgsField("gateways covering", QVariant.String))
     s_layer.dataProvider().addAttributes(s_fields)
     s_layer.updateFields()

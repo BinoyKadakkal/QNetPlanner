@@ -326,10 +326,10 @@ def compute_sensor_costs_for_selection(
         wsum = 0.0
         if 'elevation' in weights and celev.get(sid) is not None:
             parts.append((celev[sid], weights['elevation'])); wsum += weights['elevation']
-            logger.info(f"wsume:{wsum}")
+            
         if 'distance' in weights and cdist.get(sid) is not None:
             parts.append((cdist[sid], weights['distance'])); wsum += weights['distance']
-            logger.info(f"wsumd:{wsum}")
+            
         if wsum <= 0:
             sensor_costs[sid] = None
             continue
@@ -409,8 +409,8 @@ def compute_all_costs_pipeline(
         sensor_final[sid] = float(max(0.0, min(10.0, final))) if final is not None else None
 
 
-    logger.info(f"gateway final cost:{gw_final}")
-    logger.info(f"senspr final cost:{sensor_final}")
+    logger.info(f"gateway final cost with other cost:{gw_final}")
+    logger.info(f"sensor final cost with other cost:{sensor_final}")
 
     return {
         'gateway_metrics': gw_metrics,
