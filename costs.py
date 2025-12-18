@@ -191,7 +191,8 @@ def gateway_base_metrics(
 def sensor_base_metrics(
     sensor_positions: Dict[int, Tuple[float, float]],
     dem_path: Optional[str] = None,
-    gateway_positions: Optional[Dict[int, Tuple[float, float]]] = None
+    gateway_positions: Optional[Dict[int, Tuple[float, float]]] = None,
+    coverage_map: Optional[Dict[int, Dict]] = None
 ):
     """
     sensor_positions: {global_sensor_id: (x,y)}
@@ -207,8 +208,18 @@ def sensor_base_metrics(
     else:
         elev_map = {s: None for s in sids}
 
+
+    #gateway count   
+    sensor_covering_gws = {}
+    for gw, stype_map in (coverage_map or {}).items():
+        for stype, gids in stype_map.items():
+            for gid in gids:
+                sensor_covering_gws[gid] = sensor_covering_gws.get(gid, 0) + 1
+
+                
     for s in sids:
         elevation = elev_map.get(s)
+        '''
         distances = {}
         min_d = None
         if gateway_positions:
@@ -219,11 +230,15 @@ def sensor_base_metrics(
             if distances:
                 finite_vals = [v for v in distances.values() if v is not None]
                 min_d = min(finite_vals) if finite_vals else None
+            '''
+      
+         
         metrics[s] = {
             'elevation': elevation,
-            'distances': distances,
-            'min_distance_all_gws': min_d
+            'sensor_covering_gws': sensor_covering_gws.get(s, 0)
         }
+    
+    
     
     return metrics
 
@@ -240,7 +255,7 @@ def compute_gateway_costs(metrics: Dict[int, Dict], weights: Optional[Dict[str, 
       - visible_sensor_count: larger -> lower cost (invert)
     """
     if weights is None:
-        weights = {'elevation': 0.4, 'viewshed_area': 0.4, 'visible_sensor_count': 0.2}
+        weights = {'elevation': 0.2, 'viewshed_area': 0.4, 'visible_sensor_count': 0.4}
 
     elev_map = {gw: metrics[gw].get('elevation') for gw in metrics}
     area_map = {gw: metrics[gw].get('viewshed_area') for gw in metrics}
@@ -292,10 +307,11 @@ def compute_sensor_costs_for_selection(
     For distance: nearer -> lower cost (invert=True). We invert after normalization.
     """
     if weights is None:
-        weights = {'elevation': 0.4, 'distance': 0.6}
+        weights = {'elevation': 0.1, 'distance': 0.7, 'gw_num':0.2}
 
     # build elevation and min-distance maps
     elev_map = {sid: info.get('elevation') for sid, info in sensor_metrics.items()}
+    '''
     dist_map = {}
     for sid, info in sensor_metrics.items():
         if gateway_selection:
@@ -304,20 +320,25 @@ def compute_sensor_costs_for_selection(
             dist_map[sid] = min(dists) if dists else None
         else:
             dist_map[sid] = info.get('min_distance_all_gws')
-
+   '''
+    gw_num_map = {sid: info.get('sensor_covering_gws') for sid, info in sensor_metrics.items()}
+    
     nelev = _normalize_dict(elev_map)
-    ndist = _normalize_dict(dist_map)
+    #ndist = _normalize_dict(dist_map)
+    ngw_num=_normalize_dict(gw_num_map)
 
     # elevation: higher-> lower cost invert=True
     celev = scale_to_0_10(nelev, invert=True)
-    # distance: nearer -> lower cost invert=True
-    cdist = scale_to_0_10(ndist, invert=True)
+    # distance: nearer -> lower cost invert=False
+    #cdist = scale_to_0_10(ndist, invert=False)
+    # gw_num: higher-> lower cost invert=True
+    cgw_num = scale_to_0_10(ngw_num, invert=True)
 
     logger.info(f"sensor normalised elevation:{nelev}")
-    logger.info(f"sensor normalised distance from gateway:{ndist}")
+    #logger.info(f"sensor normalised distance from gateway:{ndist}")
 
     logger.info(f"sensor scaled to 1-10 elevation:{celev}")
-    logger.info(f"sensor scaled to 1-10 distance from gateway:{cdist}")
+   # logger.info(f"sensor scaled to 1-10 distance from gateway:{cdist}")
     
 
     sensor_costs = {}
@@ -326,15 +347,18 @@ def compute_sensor_costs_for_selection(
         wsum = 0.0
         if 'elevation' in weights and celev.get(sid) is not None:
             parts.append((celev[sid], weights['elevation'])); wsum += weights['elevation']
-            
+        '''    
         if 'distance' in weights and cdist.get(sid) is not None:
             parts.append((cdist[sid], weights['distance'])); wsum += weights['distance']
+        '''
+        if 'gw_num' in weights and cgw_num.get(sid) is not None:
+            parts.append((cgw_num[sid], weights['gw_num'])); wsum += weights['gw_num']
             
         if wsum <= 0:
             sensor_costs[sid] = None
             continue
 
-        logger.info(f"parts:{parts}")
+        logger.info(f"sensor parts:{parts}")
         combined = sum(p * (w / wsum) for p, w in parts)
         sensor_costs[sid] = float(round(combined, 6))
     
@@ -376,7 +400,7 @@ def compute_all_costs_pipeline(
 
     gw_comp_costs = compute_gateway_costs(gw_metrics, weights=gateway_weights)
 
-    sensor_metrics = sensor_base_metrics(sensor_positions, dem_path=dem_path, gateway_positions=gateway_positions)
+    sensor_metrics = sensor_base_metrics(sensor_positions, dem_path=dem_path, gateway_positions=gateway_positions, coverage_map=coverage_map )
    
     
     logger.info(f"sensor factors:{sensor_metrics}")
@@ -396,7 +420,7 @@ def compute_all_costs_pipeline(
             # attr assumed 1..10, leave as is; final = average
             final = (comp + float(attr)) / 2.0 if comp is not None else float(attr)
         else:
-            final = comp
+            final = (comp + 10) / 2.0
         gw_final[gw] = float(max(0.0, min(10.0, final))) if final is not None else None
 
     sensor_final = {}
@@ -405,7 +429,7 @@ def compute_all_costs_pipeline(
         if attr is not None:
             final = (comp + float(attr)) / 2.0 if comp is not None else float(attr)
         else:
-            final = comp
+            final = (comp + 10) / 2.0
         sensor_final[sid] = float(max(0.0, min(10.0, final))) if final is not None else None
 
 

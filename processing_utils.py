@@ -8,7 +8,8 @@ from qgis.core import (
     QgsRaster,
     QgsCoordinateTransform,
     QgsProject,
-    QgsWkbTypes
+    QgsWkbTypes,
+    QgsFeature
 )
 from qgis.PyQt.QtCore import QVariant
 import processing
@@ -21,7 +22,33 @@ def reproject_if_needed(layer, target_crs):
 
     # Determine final layer
     if layer.crs() == target_crs:
-        final_layer = layer
+        logger.info("CRS matches target — reindexing feature IDs from 1")
+
+        # Create new memory layer
+        final_layer = QgsVectorLayer(
+            f"{QgsWkbTypes.displayString(layer.wkbType())}?crs={layer.crs().authid()}",
+            f"{layer.name()}_reindexed",
+            "memory"
+        )
+
+        provider = final_layer.dataProvider()
+
+        # Copy fields
+        provider.addAttributes(layer.fields())
+        final_layer.updateFields()
+
+        # Copy features with new IDs
+        new_features = []
+        for i, feat in enumerate(layer.getFeatures(), start=1):
+            new_feat = QgsFeature(final_layer.fields())
+            new_feat.setGeometry(feat.geometry())
+            new_feat.setAttributes(feat.attributes())
+            new_feat.setId(i)
+            new_features.append(new_feat)
+
+        provider.addFeatures(new_features)
+        final_layer.updateExtents()    
+        
     else:
         logger.warning(
             f"CRS mismatch detected — reprojecting layer "
@@ -201,6 +228,19 @@ def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
         if obs_height is None:
             obs_height = 10.0
 
+        #maximum range of gateway
+        gw_range=None
+        for rg in gw.fields().names():
+            if rg.lower() == "range":
+                try:
+                    gw_range = float(gw[rg]) if gw[rg] is not None else 5000.0
+                except Exception:
+                    gw_range =5000.0
+                break
+        if gw_range is None:
+            gw_range = 5000.0
+
+
         logger.info("Processing gateway %s at (%.6f, %.6f) obs_height=%s", gw_id, x, y, obs_height)
 
         out_path = f"/tmp/viewshed_{gw_id}.tif"
@@ -210,10 +250,11 @@ def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
             'OBSERVER': f"{x},{y}",
             'OBSERVER_HEIGHT': float(obs_height),
             'TARGET_HEIGHT': 1.0,
-            'MAX_DISTANCE': 10000.0,
+            'MAX_DISTANCE': float(gw_range),
             'OUTPUT': out_path
         }
 
+        logger.info(f"viewshed parameters:{params}")
         try:
             processing.run("gdal:viewshed", params)
         except Exception as e:

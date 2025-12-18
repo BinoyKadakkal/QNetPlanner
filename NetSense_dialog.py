@@ -6,7 +6,7 @@ from qgis.PyQt.QtWidgets import (
     QPushButton, QSpinBox, QWidget
 )
 from qgis.PyQt.QtCore import Qt
-
+from qgis.core import QgsVectorLayer
 from .logger import logger
 
 FORM_CLASS, _ = uic.loadUiType(os.path.join(os.path.dirname(__file__), "NetSense_dialog_base.ui"))
@@ -70,55 +70,90 @@ class NetSenseDialog(QDialog, FORM_CLASS):
                 logger.warning("demPath widget missing; selected: %s", path)
             logger.info("DEM file selected: %s", path)
 
-    def add_sensor_type_row(self, stype_default: str = None, files: list = None, count: int = 0):
+    def add_sensor_type_row(self, stype_default: str = None, files: list = None, count: int = 1):
         files = files or []
         row = self.sensorTable.rowCount()
         self.sensorTable.insertRow(row)
 
-        # 0: Sensor Type (editable text)
+        # 0: Sensor Type
         type_item = QTableWidgetItem(stype_default or f"sensor_{row+1}")
         type_item.setFlags(type_item.flags() | Qt.ItemIsEditable)
         self.sensorTable.setItem(row, 0, type_item)
 
-        # 1: Files (read-only QLineEdit showing semicolon-separated list)
+        # 1: Files
         files_edit = QLineEdit(";".join(files))
         files_edit.setReadOnly(True)
         self.sensorTable.setCellWidget(row, 1, files_edit)
 
-        # 2: Browse button (to pick files)
+        # 2: Browse button
         btn_browse = QPushButton("Browse")
         btn_browse.clicked.connect(lambda _, r=row: self._browse_files_for_row(r))
         self.sensorTable.setCellWidget(row, 2, btn_browse)
 
-        # 3: Select Count (QSpinBox)
+        # 3: Select Count (initially only min=1)
         spin = QSpinBox()
-        spin.setMinimum(0)
-        spin.setMaximum(1000000)
-        spin.setValue(int(count or 0))
+        spin.setMinimum(1)
+        spin.setValue(1)
         spin.valueChanged.connect(lambda val, r=row: self._on_count_changed(r, val))
         self.sensorTable.setCellWidget(row, 3, spin)
 
-        # 4: Remove button
+        # 4: Remove
         btn_remove = QPushButton("Remove")
         btn_remove.clicked.connect(lambda _, r=row: self._remove_row(r))
         self.sensorTable.setCellWidget(row, 4, btn_remove)
 
-        # initialize config entry
-        stype = (stype_default or f"sensor_{row+1}")
-        self.sensor_config[stype] = {"files": list(files), "count": int(count or 0)}
-        logger.info("Added sensor row: %s files=%s count=%s", stype, files, count)
+        # init config
+        stype = type_item.text()
+        self.sensor_config[stype] = {
+            "files": [],
+            "count": 1,
+            "feature_count": 0
+        }
+
+        logger.info("Added sensor row: %s", stype)
 
     def _browse_files_for_row(self, row):
-        paths, _ = QFileDialog.getOpenFileNames(self, "Select sensor file(s)", "", "GeoJSON (*.geojson);;Shapefile (*.shp);;All files (*)")
-        if not paths:
+        files, _ = QFileDialog.getOpenFileNames(
+            self,
+            "Select Sensor Files",
+            "",
+            "Vector files (*.shp *.geojson *.gpkg)"
+        )
+        if not files:
             return
-        w = self.sensorTable.cellWidget(row, 1)
-        if isinstance(w, QLineEdit):
-            w.setText(";".join(paths))
-        stype = self.sensorTable.item(row, 0).text() if self.sensorTable.item(row, 0) else f"sensor_{row+1}"
-        self._ensure_config_key_for_row(row, stype)
-        self.sensor_config[stype]["files"] = list(paths)
-        logger.info("Row %d: selected files: %s", row, paths)
+
+        # Update UI
+        files_edit = self.sensorTable.cellWidget(row, 1)
+        files_edit.setText(";".join(files))
+
+        stype = self.sensorTable.item(row, 0).text()
+
+        # Count total features
+        feature_count = 0
+        for f in files:
+            vl = QgsVectorLayer(f, "", "ogr")
+            if vl.isValid():
+                feature_count += vl.featureCount()
+
+        # Update config
+        self.sensor_config[stype]["files"] = list(files)
+        self.sensor_config[stype]["feature_count"] = feature_count
+
+        # Update spinbox limits
+        spin = self.sensorTable.cellWidget(row, 3)
+        spin.blockSignals(True)
+        spin.setMinimum(1)
+        spin.setMaximum(max(1, feature_count))
+        spin.setValue(min(spin.value(), feature_count))
+        spin.blockSignals(False)
+
+        logger.info(
+            "Sensor %s loaded: %d features",
+            stype, feature_count
+        )
+
+
+
 
     def _on_count_changed(self, row, val):
         stype = self.sensorTable.item(row, 0).text() if self.sensorTable.item(row, 0) else None

@@ -10,8 +10,9 @@ Provides:
 import logging
 import shutil
 from typing import Dict, List, Optional, Any
+from .logger import logger
 
-logger = logging.getLogger("NetSense.optimization")
+#logger = logging.getLogger("NetSense.optimization")
 
 # PuLP imports (required)
 try:
@@ -94,6 +95,7 @@ def greedy_fallback(
 
 
     select_counts = select_counts or {}
+    logger.info(f"count_sensor:{select_counts}")
     # Build sensors_by_type and initialize selected sets
     sensors_by_type = {}
     for stype, mapping in sensor_costs.items():
@@ -264,6 +266,8 @@ def generalized_optimizer(
         for gid in mapping.keys():
             sensor_gid_to_type[gid] = stype
     logger.info(f"sensor type: {sensor_gid_to_type}")
+
+    
     # Build sensor -> covering gateways
     sensor_to_gateways: Dict[int, List[int]] = {gid: [] for gid in sensor_global_ids}
     for gw, stmap in coverage_map.items():
@@ -303,6 +307,8 @@ def generalized_optimizer(
 
     # Per-type selection constraints
     select_counts = select_counts or {}
+    logger.info(f"counts dict:{select_counts}")
+    
     sensors_by_type: Dict[str, List[int]] = {}
     for gid, stype in sensor_gid_to_type.items():
         sensors_by_type.setdefault(stype, []).append(gid)
