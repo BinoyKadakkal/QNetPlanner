@@ -6,7 +6,7 @@ from qgis.PyQt.QtWidgets import ( # type: ignore
     QPushButton, QSpinBox, QMessageBox, QHBoxLayout, QWidget
 )
 from qgis.PyQt.QtCore import Qt
-from qgis.core import QgsVectorLayer
+from qgis.core import QgsVectorLayer, QgsProject, QgsMapLayer, QgsWkbTypes, QgsRasterLayer
 from .logger import logger
 
 
