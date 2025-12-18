@@ -1,13 +1,14 @@
 # NetSense_dialog.py
 import os
-from qgis.PyQt import uic
-from qgis.PyQt.QtWidgets import (
-    QDialog, QFileDialog, QTableWidgetItem, QLineEdit,
-    QPushButton, QSpinBox, QWidget
+from qgis.PyQt import uic # type: ignore
+from qgis.PyQt.QtWidgets import ( # type: ignore
+    QDialog, QFileDialog, QTableWidgetItem,
+    QPushButton, QSpinBox, QMessageBox, QHBoxLayout, QWidget
 )
 from qgis.PyQt.QtCore import Qt
 from qgis.core import QgsVectorLayer
 from .logger import logger
+
 
 FORM_CLASS, _ = uic.loadUiType(os.path.join(os.path.dirname(__file__), "NetSense_dialog_base.ui"))
 
@@ -17,143 +18,250 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         super(NetSenseDialog, self).__init__(parent)
         self.setupUi(self)
 
-        # internal sensor config: stype -> {"files": [paths], "count": int}
+        self.buttonBox.accepted.connect(self.accept)
+        self.buttonBox.rejected.connect(self.reject)
+
+        self.gatewayBrowseBtn.clicked.connect(self.browse_gateway_layer)
+        self.demBrowseBtn.clicked.connect(self.browse_dem_layer)
+
+        self.gatewayLayerCombo.currentIndexChanged.connect(self._on_gateway_combo_changed)
+        self.demLayerCombo.currentIndexChanged.connect(self._on_dem_combo_changed)
+
+        self.sensorTable.itemChanged.connect(self._on_sensor_name_changed)
+
         self.sensor_config = {}
 
-        logger.info("NetSenseDialog initialized")
+        self.populate_gateway_layers()
+        self.populate_dem_layers()
 
-        # Connect main buttons
-        try:
-            self.gatewayBrowse.clicked.connect(self.selectGateway)
-        except Exception:
-            logger.debug("gatewayBrowse widget not found in UI")
+        self.addSensorTypeBtn.clicked.connect(self.add_sensor_type_row)
+        self.showLogButton.clicked.connect(self.show_log_window)
 
-        try:
-            self.demBrowse.clicked.connect(self.selectDEM)
-        except Exception:
-            logger.debug("demBrowse widget not found in UI")
+        QgsProject.instance().layersAdded.connect(self.populate_gateway_layers)
+        QgsProject.instance().layersRemoved.connect(self.populate_gateway_layers)
+        QgsProject.instance().layersAdded.connect(self.populate_dem_layers)
+        QgsProject.instance().layersRemoved.connect(self.populate_dem_layers)
+        QgsProject.instance().layersAdded.connect(self._refresh_all_sensor_combos)
+        QgsProject.instance().layersRemoved.connect(self._refresh_all_sensor_combos)
 
-        # Add sensor type button
-        try:
-            self.addSensorTypeBtn.clicked.connect(self.add_sensor_type_row)
-        except Exception:
-            logger.warning("addSensorTypeBtn not found in UI")
+    def _refresh_all_sensor_combos(self):
+        for r in range(self.sensorTable.rowCount()):
+            combo = self.sensorTable.cellWidget(r, 1)
+            if isinstance(combo, QComboBox):
+                self._populate_sensor_layer_combo(combo)
 
-        # Show log button
-        try:
-            self.showLogButton.clicked.connect(self.show_log_window)
-        except Exception:
-            logger.debug("showLogButton not present in UI")
+    def browse_gateway_layer(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select Gateway Layer",
+            "",
+            "Vector layers (*.shp *.geojson *.gpkg);;All files (*)"
+        )
+        if not path:
+            logger.info("Gateway selection cancelled by user")
+            return
 
-        # Connect dialog button box OK/Cancel
-        try:
-            self.buttonBox.accepted.connect(self.accept)
-            self.buttonBox.rejected.connect(self.reject)
-        except Exception:
-            logger.debug("buttonBox not present or missing signals")
+        layer = QgsVectorLayer(path, os.path.basename(path), "ogr")
+        if not layer.isValid():
+            from qgis.PyQt.QtWidgets import QMessageBox # type: ignore
+            QMessageBox.warning(self, "Invalid layer", "Selected file is not a valid vector layer.")
+            logger.error("Invalid gateway layer selected: %s", path)
+            return
 
-    def selectGateway(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Select Gateway File", "", "GeoJSON (*.geojson);;Shapefile (*.shp);;All files (*)")
-        if path:
-            try:
-                self.gatewayPath.setText(path)
-            except Exception:
-                logger.warning("gatewayPath widget missing; selected: %s", path)
-            logger.info("Gateway file selected: %s", path)
+        QgsProject.instance().addMapLayer(layer)
 
-    def selectDEM(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Select DEM (GeoTIFF)", "", "GeoTIFF (*.tif *.tiff);;All files (*)")
-        if path:
-            try:
-                self.demPath.setText(path)
-            except Exception:
-                logger.warning("demPath widget missing; selected: %s", path)
-            logger.info("DEM file selected: %s", path)
+        # Refresh and select
+        self.populate_gateway_layers()
+        idx = self.gatewayLayerCombo.findData(layer)
+        if idx >= 0:
+            self.gatewayLayerCombo.setCurrentIndex(idx)
+            logger.info(
+            "Gateway layer selected: %s (ID: %s)",
+            layer.name(),
+            layer.id()
+            )
+    
+    def browse_dem_layer(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select DEM Raster",
+            "",
+            "Raster layers (*.tif *.tiff *.img);;All files (*)"
+        )
+        if not path:
+            logger.info("DEM selection cancelled by user")
+            return
 
-    def add_sensor_type_row(self, stype_default: str = None, files: list = None, count: int = 1):
-        files = files or []
+        layer = QgsRasterLayer(path, os.path.basename(path))
+        if not layer.isValid():
+            from qgis.PyQt.QtWidgets import QMessageBox # type: ignore
+            QMessageBox.warning(self, "Invalid raster", "Selected file is not a valid raster.")
+            logger.error("Invalid DEM raster selected: %s", path)
+            return
+
+        QgsProject.instance().addMapLayer(layer)
+        logger.info("DEM raster added to project: %s", layer.name())
+
+        # Refresh and select
+        self.populate_dem_layers()
+        idx = self.demLayerCombo.findData(layer)
+        if idx >= 0:
+            self.demLayerCombo.setCurrentIndex(idx)
+            logger.info(
+            "DEM layer selected: %s (ID: %s)",
+            layer.name(),
+            layer.id()
+            )
+
+    def _on_gateway_combo_changed(self, idx):
+        layer = self.gatewayLayerCombo.itemData(idx)
+        if layer:
+            logger.info(
+                "Gateway layer selected from combo: %s (ID: %s)",
+                layer.name(),
+                layer.id()
+            )
+
+    def _on_dem_combo_changed(self, idx):
+        layer = self.demLayerCombo.itemData(idx)
+        if layer:
+            logger.info(
+                "DEM layer selected from combo: %s (ID: %s)",
+                layer.name(),
+                layer.id()
+            )
+    
+    def _on_sensor_layer_changed(self, row, layer):
+        if not layer:
+            return
+        stype = self.sensorTable.item(row, 0).text()
+        self._ensure_config_key_for_row(row, stype)
+        self.sensor_config[stype]["files"] = [layer.source()]
+        logger.info("Sensor layer set for %s: %s", stype, layer.source())
+    
+    def populate_gateway_layers(self):
+        self.gatewayLayerCombo.clear()
+        for layer in QgsProject.instance().mapLayers().values():
+            if isinstance(layer, QgsVectorLayer) and layer.geometryType() == QgsWkbTypes.PointGeometry:
+                self.gatewayLayerCombo.addItem(layer.name(), layer)
+
+    def _populate_sensor_layer_combo(self, combo):
+        """
+        Populate a QComboBox with available point vector layers
+        for sensor selection.
+        """
+        combo.clear()
+
+        for layer in QgsProject.instance().mapLayers().values():
+            if isinstance(layer, QgsVectorLayer):
+                if layer.geometryType() == QgsWkbTypes.PointGeometry:
+                    combo.addItem(layer.name(), layer)
+
+        logger.info("Sensor layer combo populated with %d layers", combo.count())
+
+    def populate_dem_layers(self):
+        self.demLayerCombo.clear()
+        for layer in QgsProject.instance().mapLayers().values():
+            if isinstance(layer, QgsRasterLayer):
+                self.demLayerCombo.addItem(layer.name(), layer)
+      
+    def add_sensor_type_row(self):
         row = self.sensorTable.rowCount()
         self.sensorTable.insertRow(row)
 
-        # 0: Sensor Type
-        type_item = QTableWidgetItem(stype_default or f"sensor_{row+1}")
-        type_item.setFlags(type_item.flags() | Qt.ItemIsEditable)
-        self.sensorTable.setItem(row, 0, type_item)
+        # Sensor name
+        sensor_name = f"sensor_{row + 1}"
+        item = QTableWidgetItem(sensor_name)
+        item.setFlags(item.flags() | Qt.ItemIsEditable)
 
-        # 1: Files
-        files_edit = QLineEdit(";".join(files))
-        files_edit.setReadOnly(True)
-        self.sensorTable.setCellWidget(row, 1, files_edit)
+        # STORE ORIGINAL KEY HERE (this fixes your error)
+        item.setData(Qt.UserRole, sensor_name)
 
-        # 2: Browse button
-        btn_browse = QPushButton("Browse")
-        btn_browse.clicked.connect(lambda _, r=row: self._browse_files_for_row(r))
-        self.sensorTable.setCellWidget(row, 2, btn_browse)
+        self.sensorTable.setItem(row, 0, item)
 
-        # 3: Select Count (initially only min=1)
-        spin = QSpinBox()
-        spin.setMinimum(1)
-        spin.setValue(1)
-        spin.valueChanged.connect(lambda val, r=row: self._on_count_changed(r, val))
-        self.sensorTable.setCellWidget(row, 3, spin)
-
-        # 4: Remove
-        btn_remove = QPushButton("Remove")
-        btn_remove.clicked.connect(lambda _, r=row: self._remove_row(r))
-        self.sensorTable.setCellWidget(row, 4, btn_remove)
-
-        # init config
-        stype = type_item.text()
-        self.sensor_config[stype] = {
+        # Initialize config
+        self.sensor_config[sensor_name] = {
             "files": [],
-            "count": 1,
-            "feature_count": 0
+            "count": 0
         }
 
-        logger.info("Added sensor row: %s", stype)
-
-    def _browse_files_for_row(self, row):
-        files, _ = QFileDialog.getOpenFileNames(
-            self,
-            "Select Sensor Files",
-            "",
-            "Vector files (*.shp *.geojson *.gpkg)"
+        # Files column (read-only placeholder)
+        combo = QComboBox()
+        self._populate_sensor_layer_combo(combo)
+        combo.currentIndexChanged.connect(
+            lambda _, r=row, c=combo: self._on_sensor_layer_changed(r, c.currentData())
         )
-        if not files:
+        self.sensorTable.setCellWidget(row, 1, combo)
+
+        # Browse button (centered)
+        btn = QPushButton("…")
+        btn.setFixedSize(28, 28)
+        btn.clicked.connect(lambda _, r=row: self._browse_sensor_layer_for_row(r))
+
+        wrapper = QWidget()
+        layout = QHBoxLayout(wrapper)
+        layout.addWidget(btn)
+        layout.setAlignment(Qt.AlignCenter)
+        layout.setContentsMargins(0, 0, 0, 0)
+
+        self.sensorTable.setCellWidget(row, 2, wrapper)
+
+        # Select count
+        spin = QSpinBox()
+        spin.setMinimum(1)
+        spin.valueChanged.connect(
+            lambda v, r=row: self._on_count_changed(r, v)
+        )
+
+        self.sensorTable.setCellWidget(row, 3, spin)
+
+        # Remove button
+        remove_btn = QPushButton("✖")
+        remove_btn.clicked.connect(lambda _, r=row: self._remove_row(r))
+        self.sensorTable.setCellWidget(row, 4, remove_btn)
+
+        logger.info("Added sensor row: %s", sensor_name)
+
+    def _on_sensor_name_changed(self, item):
+        old_name = item.data(Qt.UserRole)
+        new_name = item.text()
+
+        if old_name == new_name:
             return
 
-        # Update UI
-        files_edit = self.sensorTable.cellWidget(row, 1)
-        files_edit.setText(";".join(files))
+        if old_name in self.sensor_config:
+            self.sensor_config[new_name] = self.sensor_config.pop(old_name)
+            logger.info("Sensor type renamed: %s -> %s", old_name, new_name)
+        else:
+            self.sensor_config[new_name] = {"files": [], "count": 0}
+            logger.info("New sensor type created: %s", new_name)
+
+        item.setData(Qt.UserRole, new_name)
+    
+    def _browse_sensor_layer_for_row(self, row):
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select Sensor Layer",
+            "",
+            "Vector layers (*.shp *.geojson *.gpkg);;All files (*)"
+        )
+        if not path:
+            return
+        layer = QgsVectorLayer(path, os.path.basename(path), "ogr")
+        if not layer.isValid():
+            QMessageBox.warning(self, "Invalid layer", "Selected file is not a valid vector layer.")
+            return
+
+        QgsProject.instance().addMapLayer(layer)
 
         stype = self.sensorTable.item(row, 0).text()
+        self.sensor_config[stype]["files"] = [path]
 
-        # Count total features
-        feature_count = 0
-        for f in files:
-            vl = QgsVectorLayer(f, "", "ogr")
-            if vl.isValid():
-                feature_count += vl.featureCount()
-
-        # Update config
-        self.sensor_config[stype]["files"] = list(files)
-        self.sensor_config[stype]["feature_count"] = feature_count
-
-        # Update spinbox limits
-        spin = self.sensorTable.cellWidget(row, 3)
-        spin.blockSignals(True)
-        spin.setMinimum(1)
-        spin.setMaximum(max(1, feature_count))
-        spin.setValue(min(spin.value(), feature_count))
-        spin.blockSignals(False)
-
-        logger.info(
-            "Sensor %s loaded: %d features",
-            stype, feature_count
-        )
-
-
-
+        combo = self.sensorTable.cellWidget(row, 1)
+        if isinstance(combo, QComboBox):
+            idx = combo.findData(layer)
+            if idx >= 0:
+                combo.setCurrentIndex(idx)        
 
     def _on_count_changed(self, row, val):
         stype = self.sensorTable.item(row, 0).text() if self.sensorTable.item(row, 0) else None
@@ -171,6 +279,17 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         self.sensorTable.removeRow(row)
         self._resync_table_callbacks()
 
+    def _sync_config_keys_from_table(self):
+        new_config = {}
+        for r in range(self.sensorTable.rowCount()):
+            item = self.sensorTable.item(r, 0)
+            if not item:
+                continue
+            stype = item.text()
+            old = self.sensor_config.get(stype, {"files": [], "count": 0})
+            new_config[stype] = old
+        self.sensor_config = new_config
+    
     def _resync_table_callbacks(self):
         for r in range(self.sensorTable.rowCount()):
             btn = self.sensorTable.cellWidget(r, 2)
@@ -179,7 +298,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
                     btn.clicked.disconnect()
                 except Exception:
                     pass
-                btn.clicked.connect(lambda _, rr=r: self._browse_files_for_row(rr))
+                btn.clicked.connect(lambda _, rr=r: self._browse_sensor_layer_for_row(rr))
             btnr = self.sensorTable.cellWidget(r, 4)
             if isinstance(btnr, QPushButton):
                 try:
@@ -200,25 +319,12 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         if stype not in self.sensor_config:
             self.sensor_config[stype] = {"files": [], "count": 0}
 
-    def _sync_config_keys_from_table(self):
-        new_cfg = {}
-        for r in range(self.sensorTable.rowCount()):
-            stype = self.sensorTable.item(r, 0).text() if self.sensorTable.item(r, 0) else f"sensor_{r+1}"
-            files_widget = self.sensorTable.cellWidget(r, 1)
-            files = []
-            if isinstance(files_widget, QLineEdit):
-                txt = files_widget.text().strip()
-                if txt:
-                    files = txt.split(";")
-            spin = self.sensorTable.cellWidget(r, 3)
-            count = int(spin.value()) if hasattr(spin, "value") else 0
-            prev = self.sensor_config.get(stype, {})
-            files = files or prev.get("files", [])
-            count = count or prev.get("count", 0)
-            new_cfg[stype] = {"files": list(files), "count": int(count)}
-        self.sensor_config = new_cfg
-        logger.debug("sensor_config synchronized with table: %s", self.sensor_config)
+    def get_selected_gateway_layer(self):
+        return self.gatewayLayerCombo.currentData()
 
+    def get_selected_dem_layer(self):
+        return self.demLayerCombo.currentData()
+    
     def get_sensor_files_dict_and_counts(self):
         self._sync_config_keys_from_table()
         sensor_files = {}
@@ -236,7 +342,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
             if os.path.exists(logpath):
                 with open(logpath, "r") as fh:
                     tail = fh.read()[-8192:]
-                from qgis.PyQt.QtWidgets import QDialog, QTextEdit, QVBoxLayout
+                from qgis.PyQt.QtWidgets import QDialog, QTextEdit, QVBoxLayout # type: ignore
                 dlg = QDialog(self)
                 dlg.setWindowTitle("NetSense Log")
                 te = QTextEdit()
@@ -248,7 +354,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
                 dlg.resize(800, 400)
                 dlg.exec_()
             else:
-                from qgis.PyQt.QtWidgets import QMessageBox
+                from qgis.PyQt.QtWidgets import QMessageBox # type: ignore
                 QMessageBox.information(self, "Log not found", f"Log file not found: {logpath}")
         except Exception as ex:
             logger.exception("Failed to open log window: %s", ex)
