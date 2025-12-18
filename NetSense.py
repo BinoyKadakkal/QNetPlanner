@@ -1,9 +1,9 @@
 # NetSense.py
 import os
 import traceback
-from qgis.PyQt.QtWidgets import QAction, QMessageBox
-from qgis.PyQt.QtGui import QIcon
-from qgis.core import QgsRasterLayer
+from qgis.PyQt import QtWidgets # type: ignore
+from qgis.PyQt.QtWidgets import QAction, QMessageBox # type: ignore
+from qgis.PyQt.QtGui import QIcon # type: ignore
 
 from .NetSense_dialog import NetSenseDialog
 from .processing_utils import run_viewshed_analysis, reproject_if_needed
@@ -11,9 +11,43 @@ from .costs import compute_all_costs_pipeline
 from .optimization import generalized_optimizer
 from .logger import logger
 
-from qgis.PyQt import QtWidgets
-from .io_utils import save_results_geojson
 
+from .io_utils import save_results_geojson
+import shutil
+from qgis.core import QgsRasterLayer, QgsProject
+
+def export_selected_viewsheds(
+    viewshed_paths: dict,
+    selected_gateways: list,
+    output_dir: str,
+    iface=None
+):
+    """
+    Export viewshed rasters ONLY for selected gateways.
+    """
+    vs_dir = os.path.join(output_dir, "viewsheds")
+    os.makedirs(vs_dir, exist_ok=True)
+
+    exported = {}
+
+    for gw_id in selected_gateways:
+        src = viewshed_paths.get(gw_id)
+
+        if not src or not os.path.exists(src):
+            logger.warning("Viewshed missing for gateway %s", gw_id)
+            continue
+
+        dst = os.path.join(vs_dir, f"viewshed_gateway_{gw_id}.tif")
+        shutil.copy(src, dst)
+        exported[gw_id] = dst
+
+        # Load into QGIS
+        rl = QgsRasterLayer(dst, f"Viewshed_Gateway_{gw_id}")
+        if rl.isValid():
+            QgsProject.instance().addMapLayer(rl)
+
+    logger.info("Exported %d viewsheds", len(exported))
+    return exported
 
 class NetSense:
     """
@@ -25,8 +59,7 @@ class NetSense:
         iface: QGIS interface instance injected by QGIS when plugin loads.
         """
         self.iface = iface
-        self.plugin_dir = os.path.dirname(__file__)
-        self.dlg = NetSenseDialog()
+        self.plugin_dir = os.path.dirname(__file__)        
         self.action = None
         logger.info("Initializing NetSense plugin")
 
@@ -64,9 +97,11 @@ class NetSense:
         Shows dialog, runs viewshed -> cost -> optimization pipeline and reports results.
         """
         logger.info("NetSense plugin run started")
+        
+        dlg = NetSenseDialog(parent=self.iface.mainWindow())
         try:
             # Show dialog; if user cancels, exit quietly
-            ok = self.dlg.exec_()
+            ok = dlg.exec_()
             if not ok:
                 logger.info("User canceled the dialog, exiting plugin")
                 return
@@ -75,37 +110,53 @@ class NetSense:
             gateway_file = None
             dem_file = None
             try:
-                gateway_file = self.dlg.gatewayPath.text().strip()
+                gateway_layer = dlg.get_selected_gateway_layer()
             except Exception:
                 logger.debug("gatewayPath not available in UI")
             try:
-                dem_file = self.dlg.demPath.text().strip()
+                dem_layer = dlg.get_selected_dem_layer()
             except Exception:
                 logger.debug("demPath not available in UI")
 
-            sensor_files_dict, select_counts = self.dlg.get_sensor_files_dict_and_counts()
-            logger.info("Dialog inputs: gateway=%s dem=%s sensor_types=%s", gateway_file, dem_file, list(sensor_files_dict.keys()))
-
+            sensor_files_dict, select_counts = dlg.get_sensor_files_dict_and_counts()
+            
             # Validate essential inputs
-            if not gateway_file:
-                QMessageBox.warning(None, "Missing input", "Please select a gateway file.")
-                logger.warning("Missing gateway file")
+            if gateway_layer is None:
+                QMessageBox.warning(None, "Missing input", "Please select a gateway layer.")
                 return
-            if not dem_file:
-                QMessageBox.warning(None, "Missing input", "Please select a DEM raster file.")
-                logger.warning("Missing DEM file")
+
+            if dem_layer is None:
+                QMessageBox.warning(None, "Missing input", "Please select a DEM layer.")
                 return
+
             if not sensor_files_dict or all(len(v) == 0 for v in sensor_files_dict.values()):
                 QMessageBox.warning(None, "Missing input", "Please add at least one sensor type and attach file(s).")
                 logger.warning("No sensor files provided")
                 return
 
-            dem = QgsRasterLayer(dem_file, "DEM")
+            dem = dem_layer
             if not dem.isValid():
                 QMessageBox.critical(None, "Invalid DEM", f"Could not load DEM: {dem_file}")
                 logger.error("DEM failed to load: %s", dem_file)
                 return
 
+            # ---- VALIDATION: ensure at least one sensor layer selected ----
+            if not sensor_files_dict or all(len(v) == 0 for v in sensor_files_dict.values()):
+                QMessageBox.warning(
+                    None,
+                    "Missing sensor layers",
+                    "Please select at least one sensor layer (dropdown or browse)."
+                )
+                return
+            
+            gateway_file = gateway_layer.source()
+            dem_file = dem_layer.source()
+
+            logger.info(
+                "Dialog inputs: gateway=%s dem=%s sensor_types=%s",
+                gateway_file, dem_file, list(sensor_files_dict.keys())
+            )
+            
             # Run viewshed analysis
             logger.info("Starting viewshed analysis...")
             try:
@@ -117,7 +168,12 @@ class NetSense:
                     viewshed_paths,
                     gateway_attr_costs,
                     sensor_attr_costs
-                ) = run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file)
+                ) = run_viewshed_analysis(
+                        gateway_file,
+                        sensor_files_dict,
+                        dem_file
+                )
+
             except Exception as e:
                 logger.exception("Viewshed Analysis Failed: %s", e)
                 QMessageBox.critical(None, "Viewshed Analysis Failed", f"Viewshed analysis failed:\n{e}")
@@ -184,6 +240,24 @@ class NetSense:
             selected_gateways = result.get("selected_gateways", [])
             selected_sensors = result.get("selected_sensors", {})
 
+            # -------------------------------------------------
+            # Export viewsheds for SELECTED gateways only
+            # -------------------------------------------------
+            # Use the same folder where GeoJSON will be saved
+            # (ask later, but keep path ready)
+            temp_out_dir = os.path.dirname(out_path) if 'out_path' in locals() else self.plugin_dir
+
+            try:
+                exported_viewsheds = export_selected_viewsheds(
+                    viewshed_paths=viewshed_paths,
+                    selected_gateways=selected_gateways,
+                    output_dir=temp_out_dir,
+                    iface=self.iface
+                )
+                logger.info("Viewshed rasters exported: %s", exported_viewsheds)
+            except Exception as e:
+                logger.exception("Failed to export viewsheds: %s", e)
+
             # Build readable outputs
             gw_lines = []
             for gw in selected_gateways:
@@ -227,6 +301,31 @@ class NetSense:
         if not out_path:
             logger.info("User cancelled save dialog")
             return
+
+        # -------------------------------------------------
+        # Export viewsheds for SELECTED gateways (FINAL)
+        # -------------------------------------------------
+        out_dir = os.path.dirname(out_path)
+
+        try:
+            exported_viewsheds = export_selected_viewsheds(
+                viewshed_paths=viewshed_paths,
+                selected_gateways=selected_gateways,
+                output_dir=out_dir,
+                iface=self.iface
+            )
+            QMessageBox.information(
+                None,
+                "NetSense",
+                f"Exported {len(exported_viewsheds)} viewshed rasters to:\n{os.path.join(out_dir, 'viewsheds')}"
+            )
+        except Exception as e:
+            logger.exception("Failed to export viewsheds: %s", e)
+            QMessageBox.warning(
+                None,
+                "Viewshed Export Failed",
+                f"Viewsheds could not be exported:\n{e}"
+            )
 
         # Build assigned_map (best-effort: list of gateways covering each sensor from coverage_map)
         assigned_map = {}

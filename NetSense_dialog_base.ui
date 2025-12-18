@@ -21,34 +21,49 @@
           <!-- Gateway -->
           <item row="0" column="0">
             <widget class="QLabel" name="labelGateway">
-              <property name="text"><string>Gateway Locations (GeoJSON/Shapefile):</string></property>
+              <property name="text">
+                <string>Select Gateway Layer:</string>
+              </property>
             </widget>
           </item>
           <item row="0" column="1">
-            <widget class="QLineEdit" name="gatewayPath"/>
+            <widget class="QComboBox" name="gatewayLayerCombo"/>
           </item>
           <item row="0" column="2">
-            <widget class="QPushButton" name="gatewayBrowse">
-              <property name="text"><string>Browse</string></property>
+            <widget class="QPushButton" name="gatewayBrowseBtn">
+              <property name="text">
+                <string>…</string>
+              </property>
+              <property name="maximumWidth">
+                <number>28</number>
+              </property>
             </widget>
-          </item>
+          </item>        
 
           <!-- DEM -->
           <item row="1" column="0">
             <widget class="QLabel" name="labelDEM">
-              <property name="text"><string>DEM Raster (GeoTIFF):</string></property>
+              <property name="text">
+                <string>Select DEM Layer:</string>
+              </property>
             </widget>
           </item>
           <item row="1" column="1">
-            <widget class="QLineEdit" name="demPath"/>
+            <widget class="QComboBox" name="demLayerCombo"/>
           </item>
           <item row="1" column="2">
-            <widget class="QPushButton" name="demBrowse">
-              <property name="text"><string>Browse</string></property>
+            <widget class="QPushButton" name="demBrowseBtn">
+              <property name="text">
+                <string>…</string>
+              </property>
+              <property name="maximumWidth">
+                <number>28</number>
+              </property>
             </widget>
           </item>
         </layout>
       </item>
+
 
       <!-- Sensor types area -->
       <item>
