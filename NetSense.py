@@ -13,7 +13,41 @@ from .logger import logger
 
 
 from .io_utils import save_results_geojson
+import shutil
+from qgis.core import QgsRasterLayer, QgsProject
 
+def export_selected_viewsheds(
+    viewshed_paths: dict,
+    selected_gateways: list,
+    output_dir: str,
+    iface=None
+):
+    """
+    Export viewshed rasters ONLY for selected gateways.
+    """
+    vs_dir = os.path.join(output_dir, "viewsheds")
+    os.makedirs(vs_dir, exist_ok=True)
+
+    exported = {}
+
+    for gw_id in selected_gateways:
+        src = viewshed_paths.get(gw_id)
+
+        if not src or not os.path.exists(src):
+            logger.warning("Viewshed missing for gateway %s", gw_id)
+            continue
+
+        dst = os.path.join(vs_dir, f"viewshed_gateway_{gw_id}.tif")
+        shutil.copy(src, dst)
+        exported[gw_id] = dst
+
+        # Load into QGIS
+        rl = QgsRasterLayer(dst, f"Viewshed_Gateway_{gw_id}")
+        if rl.isValid():
+            QgsProject.instance().addMapLayer(rl)
+
+    logger.info("Exported %d viewsheds", len(exported))
+    return exported
 
 class NetSense:
     """
@@ -206,6 +240,24 @@ class NetSense:
             selected_gateways = result.get("selected_gateways", [])
             selected_sensors = result.get("selected_sensors", {})
 
+            # -------------------------------------------------
+            # Export viewsheds for SELECTED gateways only
+            # -------------------------------------------------
+            # Use the same folder where GeoJSON will be saved
+            # (ask later, but keep path ready)
+            temp_out_dir = os.path.dirname(out_path) if 'out_path' in locals() else self.plugin_dir
+
+            try:
+                exported_viewsheds = export_selected_viewsheds(
+                    viewshed_paths=viewshed_paths,
+                    selected_gateways=selected_gateways,
+                    output_dir=temp_out_dir,
+                    iface=self.iface
+                )
+                logger.info("Viewshed rasters exported: %s", exported_viewsheds)
+            except Exception as e:
+                logger.exception("Failed to export viewsheds: %s", e)
+
             # Build readable outputs
             gw_lines = []
             for gw in selected_gateways:
@@ -249,6 +301,31 @@ class NetSense:
         if not out_path:
             logger.info("User cancelled save dialog")
             return
+
+        # -------------------------------------------------
+        # Export viewsheds for SELECTED gateways (FINAL)
+        # -------------------------------------------------
+        out_dir = os.path.dirname(out_path)
+
+        try:
+            exported_viewsheds = export_selected_viewsheds(
+                viewshed_paths=viewshed_paths,
+                selected_gateways=selected_gateways,
+                output_dir=out_dir,
+                iface=self.iface
+            )
+            QMessageBox.information(
+                None,
+                "NetSense",
+                f"Exported {len(exported_viewsheds)} viewshed rasters to:\n{os.path.join(out_dir, 'viewsheds')}"
+            )
+        except Exception as e:
+            logger.exception("Failed to export viewsheds: %s", e)
+            QMessageBox.warning(
+                None,
+                "Viewshed Export Failed",
+                f"Viewsheds could not be exported:\n{e}"
+            )
 
         # Build assigned_map (best-effort: list of gateways covering each sensor from coverage_map)
         assigned_map = {}
