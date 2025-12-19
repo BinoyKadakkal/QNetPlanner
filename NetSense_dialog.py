@@ -5,8 +5,11 @@ from qgis.PyQt.QtWidgets import ( # type: ignore
     QDialog, QFileDialog, QTableWidgetItem,
     QPushButton, QSpinBox, QMessageBox, QHBoxLayout, QWidget
 )
-from qgis.PyQt.QtCore import Qt
-from qgis.core import QgsVectorLayer, QgsProject, QgsMapLayer, QgsWkbTypes, QgsRasterLayer
+from qgis.PyQt.QtCore import Qt # type: ignore
+from qgis.core import QgsProject, QgsMapLayer, QgsWkbTypes # type: ignore
+from qgis.PyQt.QtWidgets import QComboBox # type: ignore
+from qgis.core import QgsVectorLayer # type: ignore
+from qgis.core import QgsRasterLayer # type: ignore
 from .logger import logger
 
 

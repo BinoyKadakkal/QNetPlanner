@@ -307,7 +307,7 @@ def compute_sensor_costs_for_selection(
     For distance: nearer -> lower cost (invert=True). We invert after normalization.
     """
     if weights is None:
-        weights = {'elevation': 0.1, 'distance': 0.7, 'gw_num':0.2}
+        weights = {'elevation': 0.3, 'gw_num':0.7}
 
     # build elevation and min-distance maps
     elev_map = {sid: info.get('elevation') for sid, info in sensor_metrics.items()}
