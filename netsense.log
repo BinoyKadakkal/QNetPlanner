@@ -8451,3 +8451,62 @@ pulp.apis.core.PulpSolverError: PULP_CBC_CMD: Not Available (check permissions o
 2025-12-18 12:39:18,387 - DEBUG - DEBUG: sample final_gateway_costs keys (first 20): [1, 2, 3, 4, 5]
 2025-12-18 12:39:18,387 - DEBUG - DEBUG: keys in sensor_positions not in final_sensor_costs (sample 10): []
 2025-12-18 12:40:22,397 - INFO - Results saved to /home/icfoss/Desktop/Peechi-kfri/Test/result3.geojson
+2025-12-18 12:54:25,734 - INFO - NetSense plugin unloaded
+2025-12-18 16:01:08,422 - INFO - NetSenseDialog initialized
+2025-12-18 16:01:08,422 - INFO - Initializing NetSense plugin
+2025-12-18 16:01:08,422 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-12-18 16:01:08,422 - INFO - Added NetSense to QGIS GUI
+2025-12-18 16:08:36,522 - INFO - NetSense plugin unloaded
+2025-12-19 09:54:43,577 - INFO - NetSenseDialog initialized
+2025-12-19 09:54:43,577 - INFO - Initializing NetSense plugin
+2025-12-19 09:54:43,578 - WARNING - Icon file not found at /home/icfoss/.local/share/QGIS/QGIS3/profiles/default/python/plugins/NetSense/icon.png
+2025-12-19 09:54:43,579 - INFO - Added NetSense to QGIS GUI
+2025-12-19 10:13:10,874 - INFO - NetSense plugin run started
+2025-12-19 10:13:14,239 - INFO - Added sensor row: sensor_1
+2025-12-19 10:13:33,317 - INFO - Sensor sensor_1 loaded: 12 features
+2025-12-19 10:13:36,565 - DEBUG - Row 0 (sensor_1) count -> 2
+2025-12-19 10:13:36,757 - DEBUG - Row 0 (sensor_1) count -> 3
+2025-12-19 10:13:37,115 - DEBUG - Row 0 (sensor_1) count -> 4
+2025-12-19 10:13:37,285 - DEBUG - Row 0 (sensor_1) count -> 5
+2025-12-19 10:13:37,461 - DEBUG - Row 0 (sensor_1) count -> 6
+2025-12-19 10:13:37,633 - DEBUG - Row 0 (sensor_1) count -> 7
+2025-12-19 10:13:37,785 - DEBUG - Row 0 (sensor_1) count -> 8
+2025-12-19 10:13:37,961 - DEBUG - Row 0 (sensor_1) count -> 9
+2025-12-19 10:13:38,117 - DEBUG - Row 0 (sensor_1) count -> 10
+2025-12-19 10:13:38,274 - DEBUG - Row 0 (sensor_1) count -> 11
+2025-12-19 10:13:38,637 - DEBUG - Row 0 (sensor_1) count -> 12
+2025-12-19 10:13:42,819 - DEBUG - Row 0 (sensor_1) count -> 1
+2025-12-19 10:13:50,195 - INFO - Added sensor row: sensor_2
+2025-12-19 10:13:57,277 - INFO - Sensor sensor_2 loaded: 29 features
+2025-12-19 10:13:58,928 - DEBUG - Row 1 (sensor_2) count -> 2
+2025-12-19 10:13:59,455 - DEBUG - Row 1 (sensor_2) count -> 3
+2025-12-19 10:13:59,605 - DEBUG - Row 1 (sensor_2) count -> 4
+2025-12-19 10:13:59,755 - DEBUG - Row 1 (sensor_2) count -> 5
+2025-12-19 10:13:59,905 - DEBUG - Row 1 (sensor_2) count -> 6
+2025-12-19 10:14:00,055 - DEBUG - Row 1 (sensor_2) count -> 7
+2025-12-19 10:14:00,205 - DEBUG - Row 1 (sensor_2) count -> 8
+2025-12-19 10:14:00,355 - DEBUG - Row 1 (sensor_2) count -> 9
+2025-12-19 10:14:00,505 - DEBUG - Row 1 (sensor_2) count -> 10
+2025-12-19 10:14:00,655 - DEBUG - Row 1 (sensor_2) count -> 11
+2025-12-19 10:14:00,805 - DEBUG - Row 1 (sensor_2) count -> 12
+2025-12-19 10:14:00,955 - DEBUG - Row 1 (sensor_2) count -> 13
+2025-12-19 10:14:01,105 - DEBUG - Row 1 (sensor_2) count -> 14
+2025-12-19 10:14:01,255 - DEBUG - Row 1 (sensor_2) count -> 15
+2025-12-19 10:14:01,405 - DEBUG - Row 1 (sensor_2) count -> 16
+2025-12-19 10:14:01,555 - DEBUG - Row 1 (sensor_2) count -> 17
+2025-12-19 10:14:01,705 - DEBUG - Row 1 (sensor_2) count -> 18
+2025-12-19 10:14:01,856 - DEBUG - Row 1 (sensor_2) count -> 19
+2025-12-19 10:14:02,005 - DEBUG - Row 1 (sensor_2) count -> 20
+2025-12-19 10:14:02,156 - DEBUG - Row 1 (sensor_2) count -> 21
+2025-12-19 10:14:02,306 - DEBUG - Row 1 (sensor_2) count -> 22
+2025-12-19 10:14:02,456 - DEBUG - Row 1 (sensor_2) count -> 23
+2025-12-19 10:14:02,606 - DEBUG - Row 1 (sensor_2) count -> 24
+2025-12-19 10:14:02,755 - DEBUG - Row 1 (sensor_2) count -> 25
+2025-12-19 10:14:02,905 - DEBUG - Row 1 (sensor_2) count -> 26
+2025-12-19 10:14:03,055 - DEBUG - Row 1 (sensor_2) count -> 27
+2025-12-19 10:14:03,205 - DEBUG - Row 1 (sensor_2) count -> 28
+2025-12-19 10:14:03,355 - DEBUG - Row 1 (sensor_2) count -> 29
+2025-12-19 10:14:07,939 - DEBUG - Row 1 (sensor_2) count -> 2
+2025-12-19 10:14:09,036 - DEBUG - Row 1 (sensor_2) count -> 3
+2025-12-19 10:27:26,046 - INFO - User canceled the dialog, exiting plugin
+2025-12-19 10:27:30,976 - INFO - NetSense plugin unloaded
