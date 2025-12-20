@@ -137,11 +137,34 @@ class NetSenseDialog(QDialog, FORM_CLASS):
     def _on_sensor_layer_changed(self, row, layer):
         if not layer:
             return
+
         stype = self.sensorTable.item(row, 0).text()
         self._ensure_config_key_for_row(row, stype)
+
+        # Store file
         self.sensor_config[stype]["files"] = [layer.source()]
-        logger.info("Sensor layer set for %s: %s", stype, layer.source())
-    
+
+        # ---- NEW: restrict count based on feature count ----
+        feature_count = layer.featureCount()
+
+        spin = self.sensorTable.cellWidget(row, 3)
+        if spin:
+            spin.setMinimum(1) 
+            spin.setMaximum(feature_count)
+
+            # If current value exceeds max, clamp it
+            if spin.value() < 1:
+                spin.setValue(1)
+            elif spin.value() > feature_count:
+                spin.setValue(feature_count)
+            spin.setToolTip(f"Select between 1 and {feature_count} sensors "f"(based on feature count)")
+
+            
+        logger.info(
+            "Sensor layer set for %s: %s (features=%d)",
+            stype, layer.name(), feature_count
+        )
+        
     def populate_gateway_layers(self):
         self.gatewayLayerCombo.clear()
         for layer in QgsProject.instance().mapLayers().values():

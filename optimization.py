@@ -12,7 +12,7 @@ import shutil
 from typing import Dict, List, Optional, Any
 from .logger import logger
 
-#logger = logging.getLogger("NetSense.optimization")
+
 
 # PuLP imports (required)
 try:
@@ -96,6 +96,8 @@ def greedy_fallback(
 
     select_counts = select_counts or {}
     logger.info(f"count_sensor:{select_counts}")
+
+    
     # Build sensors_by_type and initialize selected sets
     sensors_by_type = {}
     for stype, mapping in sensor_costs.items():
