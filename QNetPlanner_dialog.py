@@ -151,6 +151,8 @@ class QNetPlannerDialog(QDialog, FORM_CLASS):
         if spin:
             spin.setMinimum(1) 
             spin.setMaximum(feature_count)
+            spin.setValue(max(1, spin.value()))
+            self.sensor_config[stype]["count"] = spin.value()
 
             # If current value exceeds max, clamp it
             if spin.value() < 1:
@@ -240,6 +242,8 @@ class QNetPlannerDialog(QDialog, FORM_CLASS):
         )
 
         self.sensorTable.setCellWidget(row, 3, spin)
+        self.sensor_config[sensor_name]["count"] = 1
+
 
         # Remove button
         remove_btn = QPushButton("✖")
@@ -357,7 +361,9 @@ class QNetPlannerDialog(QDialog, FORM_CLASS):
         select_counts = {}
         for stype, info in self.sensor_config.items():
             files = info.get("files", []) or []
-            cnt = info.get("count", 0)
+            row = list(self.sensor_config.keys()).index(stype)
+            spin = self.sensorTable.cellWidget(row, 3)
+            cnt = spin.value() if spin else info.get("count", 0)
             sensor_files[stype] = files
             select_counts[stype] = int(cnt) if cnt and int(cnt) > 0 else None
         return sensor_files, select_counts
