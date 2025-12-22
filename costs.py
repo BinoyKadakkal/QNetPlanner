@@ -335,10 +335,10 @@ def compute_sensor_costs_for_selection(
     cgw_num = scale_to_0_10(ngw_num, invert=True)
 
     logger.info(f"sensor normalised elevation:{nelev}")
-    #logger.info(f"sensor normalised distance from gateway:{ndist}")
+    logger.info(f"sensor normalised gateway count:{ngw_num}")
 
     logger.info(f"sensor scaled to 1-10 elevation:{celev}")
-   # logger.info(f"sensor scaled to 1-10 distance from gateway:{cdist}")
+    logger.info(f"sensor scaled to 1-10 gateway count:{cgw_num}")
     
 
     sensor_costs = {}
@@ -429,7 +429,7 @@ def compute_all_costs_pipeline(
         if attr is not None:
             final = (comp + float(attr)) / 2.0 if comp is not None else float(attr)
         else:
-            final = (comp + 10) / 2.0
+            final = (comp + 5) / 2.0
         sensor_final[sid] = float(max(0.0, min(10.0, final))) if final is not None else None
 
 

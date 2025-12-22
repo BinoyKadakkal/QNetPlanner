@@ -61,7 +61,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
             "Vector layers (*.shp *.geojson *.gpkg);;All files (*)"
         )
         if not path:
-            logger.info("Gateway selection cancelled by user")
+            logger.debug("Gateway selection cancelled by user")
             return
 
         layer = QgsVectorLayer(path, os.path.basename(path), "ogr")
@@ -79,10 +79,9 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         if idx >= 0:
             self.gatewayLayerCombo.setCurrentIndex(idx)
             logger.info(
-            "Gateway layer selected: %s (ID: %s)",
-            layer.name(),
-            layer.id()
-            )
+            "Gateway layer selected: %s", 
+            layer.name()
+            )            
     
     def browse_dem_layer(self):
         path, _ = QFileDialog.getOpenFileName(
@@ -92,7 +91,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
             "Raster layers (*.tif *.tiff *.img);;All files (*)"
         )
         if not path:
-            logger.info("DEM selection cancelled by user")
+            logger.debug("DEM selection cancelled by user")
             return
 
         layer = QgsRasterLayer(path, os.path.basename(path))
@@ -120,18 +119,16 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         layer = self.gatewayLayerCombo.itemData(idx)
         if layer:
             logger.info(
-                "Gateway layer selected from combo: %s (ID: %s)",
-                layer.name(),
-                layer.id()
+                "Gateway layer selected from combo: %s",
+                layer.name()
             )
 
     def _on_dem_combo_changed(self, idx):
         layer = self.demLayerCombo.itemData(idx)
         if layer:
             logger.info(
-                "DEM layer selected from combo: %s (ID: %s)",
-                layer.name(),
-                layer.id()
+                "DEM layer selected from combo: %s",
+                layer.name()
             )
     
     def _on_sensor_layer_changed(self, row, layer):
@@ -140,7 +137,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         stype = self.sensorTable.item(row, 0).text()
         self._ensure_config_key_for_row(row, stype)
         self.sensor_config[stype]["files"] = [layer.source()]
-        logger.info("Sensor layer set for %s: %s", stype, layer.source())
+        logger.debug("Sensor layer set for %s: %s", stype, layer.source())
     
     def populate_gateway_layers(self):
         self.gatewayLayerCombo.clear()
@@ -160,7 +157,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
                 if layer.geometryType() == QgsWkbTypes.PointGeometry:
                     combo.addItem(layer.name(), layer)
 
-        logger.info("Sensor layer combo populated with %d layers", combo.count())
+        logger.debug("Sensor layer combo populated with %d layers", combo.count())
 
     def populate_dem_layers(self):
         self.demLayerCombo.clear()
@@ -223,7 +220,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         remove_btn.clicked.connect(lambda _, r=row: self._remove_row(r))
         self.sensorTable.setCellWidget(row, 4, remove_btn)
 
-        logger.info("Added sensor row: %s", sensor_name)
+        logger.debug("Added sensor row: %s", sensor_name)
 
     def _on_sensor_name_changed(self, item):
         old_name = item.data(Qt.UserRole)
@@ -234,7 +231,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
 
         if old_name in self.sensor_config:
             self.sensor_config[new_name] = self.sensor_config.pop(old_name)
-            logger.info("Sensor type renamed: %s -> %s", old_name, new_name)
+            logger.debug("Sensor type renamed: %s -> %s", old_name, new_name)
         else:
             self.sensor_config[new_name] = {"files": [], "count": 0}
             logger.info("New sensor type created: %s", new_name)
