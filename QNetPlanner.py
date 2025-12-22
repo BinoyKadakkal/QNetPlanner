@@ -1,11 +1,11 @@
-# NetSense.py
+# QNetPlanner.py
 import os
 import traceback
 from qgis.PyQt import QtWidgets # type: ignore
 from qgis.PyQt.QtWidgets import QAction, QMessageBox # type: ignore
 from qgis.PyQt.QtGui import QIcon # type: ignore
 
-from .NetSense_dialog import NetSenseDialog
+from .QNetPlanner_dialog import QNetPlannerDialog
 from .processing_utils import run_viewshed_analysis, reproject_if_needed
 from .costs import compute_all_costs_pipeline
 from .optimization import generalized_optimizer
@@ -49,9 +49,9 @@ def export_selected_viewsheds(
     logger.info("Exported %d viewsheds", len(exported))
     return exported
 
-class NetSense:
+class QNetPlanner:
     """
-    Main plugin class for NetSense.
+    Main plugin class for QNetPlanner.
     """
 
     def __init__(self, iface):
@@ -62,7 +62,7 @@ class NetSense:
         self.plugin_dir = os.path.dirname(__file__)        
         self.action = None
         
-        logger.info("Initializing NetSense plugin")
+        logger.info("Initializing QNetPlanner plugin")
 
     def initGui(self):
         """
@@ -72,12 +72,12 @@ class NetSense:
             icon_path = os.path.join(self.plugin_dir, "icon.png")
             if not os.path.exists(icon_path):
                 logger.warning("Icon file not found at %s", icon_path)
-            self.action = QAction(QIcon(icon_path), "NetSense", self.iface.mainWindow())
+            self.action = QAction(QIcon(icon_path), "QNetPlanner", self.iface.mainWindow())
             self.action.triggered.connect(self.run)
             self.iface.addToolBarIcon(self.action)
-            self.iface.addPluginToMenu("&NetSense", self.action)
+            self.iface.addPluginToMenu("&QNetPlanner", self.action)
             
-            logger.info("Added NetSense to QGIS GUI")
+            logger.info("Added QNetPlanner to QGIS GUI")
         except Exception:
             logger.exception("Failed to initialize GUI")
     
@@ -85,21 +85,21 @@ class NetSense:
         try:
             if self.action:
                 self.iface.removeToolBarIcon(self.action)
-                self.iface.removePluginMenu("&NetSense", self.action)            
+                self.iface.removePluginMenu("&QNetPlanner", self.action)            
 
-            logger.info("NetSense plugin unloaded")
+            logger.info("QNetPlanner plugin unloaded")
 
         except Exception:
-            logger.exception("Error unloading NetSense plugin")
+            logger.exception("Error unloading QNetPlanner plugin")
 
     def run(self):
         """
         Called when the user clicks the plugin action.
         Shows dialog, runs viewshed -> cost -> optimization pipeline and reports results.
         """
-        logger.info("NetSense plugin run started")
+        logger.info("QNetPlanner plugin run started")
         
-        dlg = NetSenseDialog(parent=self.iface.mainWindow())
+        dlg = QNetPlannerDialog(parent=self.iface.mainWindow())
         
         # Show dialog; if user cancels, exit quietly
         ok = dlg.exec_()
@@ -242,7 +242,7 @@ class NetSense:
         if not selected_gateways:
             QMessageBox.information(
                 None,
-                "NetSense",
+                "QNetPlanner",
                 "Optimization completed, but no gateways were selected."
             )
             return
@@ -250,7 +250,7 @@ class NetSense:
         # Ask user where to save results (GeoJSON single file)
         out_path, _ = QtWidgets.QFileDialog.getSaveFileName(
             None,
-            "Save NetSense result (GeoJSON)",
+            "Save QNetPlanner result (GeoJSON)",
             "",
             "GeoJSON (*.geojson *.json)"
         )
@@ -272,7 +272,7 @@ class NetSense:
             )
             QMessageBox.information(
                 None,
-                "NetSense",
+                "QNetPlanner",
                 f"Exported {len(exported_viewsheds)} viewshed rasters to:\n{os.path.join(out_dir, 'viewsheds')}"
             )
         except Exception as e:
@@ -380,7 +380,7 @@ class NetSense:
                 open_in_qgis=True,
                 iface=self.iface
             )
-            QMessageBox.information(None, "NetSense", f"Results saved to:\n{saved}")
+            QMessageBox.information(None, "QNetPlanner", f"Results saved to:\n{saved}")
             logger.info("Results saved to %s", saved)
         except Exception as e:
             logger.exception("Failed to save results geojson: %s", e)

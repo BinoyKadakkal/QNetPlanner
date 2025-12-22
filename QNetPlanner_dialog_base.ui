@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
-  <class>NetSenseDialogBase</class>
-  <widget class="QDialog" name="NetSenseDialogBase">
+  <class>QNetPlannerDialogBase</class>
+  <widget class="QDialog" name="QNetPlannerDialogBase">
     <property name="geometry">
       <rect>
         <x>0</x>
@@ -11,7 +11,7 @@
       </rect>
     </property>
     <property name="windowTitle">
-      <string>NetSense - IoT Gateway Optimizer</string>
+      <string>QNetPlanner - IoT Gateway Optimizer</string>
     </property>
 
     <layout class="QVBoxLayout" name="verticalLayout">

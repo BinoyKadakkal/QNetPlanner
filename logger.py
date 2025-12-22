@@ -2,10 +2,10 @@ import logging
 import os
 
 # Create log file in plugin directory
-LOG_FILE = os.path.join(os.path.dirname(__file__), "netsense.log")
+LOG_FILE = os.path.join(os.path.dirname(__file__), "QNetPlanner.log")
 
 # Setup logger
-logger = logging.getLogger("NetSenseLogger")
+logger = logging.getLogger("QNetPlannerLogger")
 logger.setLevel(logging.DEBUG)
 
 # File handler

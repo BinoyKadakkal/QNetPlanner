@@ -1,11 +1,11 @@
 # io_utils.py
 """
-NetSense I/O utilities (updated).
+QNetPlanner I/O utilities (updated).
 Provides:
  - save_results_geojson(...) : write one GeoJSON containing gateways + sensors
  - save_results_gpkg(...)    : write a GeoPackage (optional)
 
-This file's save_results_geojson() signature matches the call used in NetSense.run().
+This file's save_results_geojson() signature matches the call used in QNetPlanner.run().
 """
 
 import os
@@ -17,7 +17,7 @@ from qgis.core import (
 )
 from qgis.PyQt.QtCore import QVariant
 
-logger = logging.getLogger("NetSense.io_utils")
+logger = logging.getLogger("QNetPlanner.io_utils")
 
 
 def _safe_remove(path):
@@ -48,7 +48,7 @@ def save_results_geojson(
     """
     Save both gateways and sensors into a single GeoJSON file.
 
-    Parameters (matching NetSense.run() call):
+    Parameters (matching QNetPlanner.run() call):
       out_geojson_path: str
       gateway_positions: {gw_id: (x,y)}
       gateway_attr_costs: {gw_id: attr_cost}
@@ -65,7 +65,7 @@ def save_results_geojson(
       open_in_qgis: bool
       iface: QGIS iface for adding layer
     """
-    logger.info("Saving NetSense results to GeoJSON: %s", out_geojson_path)
+    logger.info("Saving QNetPlanner results to GeoJSON: %s", out_geojson_path)
 
     if crs is None:
         target_crs = QgsCoordinateReferenceSystem("EPSG:4326")
@@ -81,7 +81,7 @@ def save_results_geojson(
 
     # create memory layer in target CRS
     uri = f"Point?crs={target_crs.authid()}"
-    mem_layer = QgsVectorLayer(uri, "NetSense_results_temp", "memory")
+    mem_layer = QgsVectorLayer(uri, "QNetPlanner_results_temp", "memory")
     prov = mem_layer.dataProvider()
 
     # define fields
@@ -200,12 +200,12 @@ def save_results_geojson(
         logger.error("Failed to write GeoJSON (code %s, msg='%s')", err_code, err_msg)
         raise Exception(f"Failed to write GeoJSON (code {err_code}) - {err_msg}")
 
-    logger.info("Saved NetSense results to %s", out_geojson_path)
+    logger.info("Saved QNetPlanner results to %s", out_geojson_path)
 
     # optionally add to QGIS project
     if open_in_qgis and iface is not None:
         try:
-            vlayer = QgsVectorLayer(out_geojson_path, f"NetSense Results - {os.path.basename(out_geojson_path)}", "ogr")
+            vlayer = QgsVectorLayer(out_geojson_path, f"QNetPlanner Results - {os.path.basename(out_geojson_path)}", "ogr")
             if vlayer.isValid():
                 QgsProject.instance().addMapLayer(vlayer)
             else:
@@ -236,7 +236,7 @@ def save_results_gpkg(
     Optional: save results to GeoPackage (two layers)
     Same semantics for final costs and coverage_map as save_results_geojson.
     """
-    logger.info("Saving NetSense results to GeoPackage: %s", out_gpkg_path)
+    logger.info("Saving QNetPlanner results to GeoPackage: %s", out_gpkg_path)
 
     if crs is None:
         crs = QgsCoordinateReferenceSystem("EPSG:4326")
@@ -366,8 +366,8 @@ def save_results_gpkg(
         try:
             ds_gw = f"{out_gpkg_path}|layername={gw_layer_name}"
             ds_s = f"{out_gpkg_path}|layername={s_layer_name}"
-            gw_vl = QgsVectorLayer(ds_gw, "NetSense - Selected Gateways", "ogr")
-            s_vl = QgsVectorLayer(ds_s, "NetSense - Selected Sensors", "ogr")
+            gw_vl = QgsVectorLayer(ds_gw, "QNetPlanner - Selected Gateways", "ogr")
+            s_vl = QgsVectorLayer(ds_s, "QNetPlanner - Selected Sensors", "ogr")
             if gw_vl.isValid():
                 QgsProject.instance().addMapLayer(gw_vl)
             if s_vl.isValid():

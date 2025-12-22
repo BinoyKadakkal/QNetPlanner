@@ -1,4 +1,4 @@
-# NetSense_dialog.py
+# QNetPlanner_dialog.py
 import os
 from qgis.PyQt import uic # type: ignore
 from qgis.PyQt.QtWidgets import ( # type: ignore
@@ -13,12 +13,12 @@ from qgis.core import QgsRasterLayer # type: ignore
 from .logger import logger
 
 
-FORM_CLASS, _ = uic.loadUiType(os.path.join(os.path.dirname(__file__), "NetSense_dialog_base.ui"))
+FORM_CLASS, _ = uic.loadUiType(os.path.join(os.path.dirname(__file__), "QNetPlanner_dialog_base.ui"))
 
 
-class NetSenseDialog(QDialog, FORM_CLASS):
+class QNetPlannerDialog(QDialog, FORM_CLASS):
     def __init__(self, parent=None):
-        super(NetSenseDialog, self).__init__(parent)
+        super(QNetPlannerDialog, self).__init__(parent)
         self.setupUi(self)
         
         
@@ -356,9 +356,9 @@ class NetSenseDialog(QDialog, FORM_CLASS):
             li { margin-bottom: 4px; }
         </style>
 
-        <h3>NetSense</h3>
+        <h3>QNetPlanner</h3>
         <p>
-        <b>NetSense</b> is a decision-support QGIS plugin that determines the
+        <b>QNetPlanner</b> is a decision-support QGIS plugin that determines the
         <b>minimum number of IoT gateways and sensors</b> required to
         optimally cover a given area.
         </p>
@@ -398,13 +398,13 @@ class NetSenseDialog(QDialog, FORM_CLASS):
     
     def show_log_window(self):
         try:
-            logpath = os.path.join(os.path.dirname(__file__), "netsense.log")
+            logpath = os.path.join(os.path.dirname(__file__), "QNetPlanner.log")
             if os.path.exists(logpath):
                 with open(logpath, "r") as fh:
                     tail = fh.read()[-8192:]
                 from qgis.PyQt.QtWidgets import QDialog, QTextEdit, QVBoxLayout # type: ignore
                 dlg = QDialog(self)
-                dlg.setWindowTitle("NetSense Log")
+                dlg.setWindowTitle("QNetPlanner Log")
                 te = QTextEdit()
                 te.setReadOnly(True)
                 te.setPlainText(tail)
