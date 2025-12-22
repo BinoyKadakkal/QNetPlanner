@@ -1,6 +1,6 @@
 # optimization.py
 """
-NetSense optimization module.
+QNetPlanner optimization module.
 
 Provides:
  - generalized_optimizer(...)  : main ILP entry (auto-detect solver)
@@ -279,7 +279,7 @@ def generalized_optimizer(
                     sensor_to_gateways[gid].append(gw)
 
     # Build ILP model
-    model = LpProblem("NetSense_Generalized", LpMinimize)
+    model = LpProblem("QNetPlanner_Generalized", LpMinimize)
 
     # Gateway vars
     x_vars = {gw: LpVariable(f"x_gw_{gw}", cat=LpBinary) for gw in gateway_costs.keys()}

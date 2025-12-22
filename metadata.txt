@@ -1,5 +1,5 @@
 [general]
-name=NetSense
+name=QNetPlanner
 description=Optimizes IoT gateway and sensor placement using viewshed analysis and ILP optimization
 version=1.0
 qgisMinimumVersion=3.0
@@ -8,5 +8,5 @@ email=your_email@example.com
 about=This plugin calculates optimal gateway and sensor placement using DEM-based visibility and integer linear programming.
 category=Analysis
 icon=icon.png
-homepage=https://github.com/your-repo/netsense
-tracker=https://github.com/your-repo/netsense/issues
+homepage=https://github.com/your-repo/QNetPlanner
+tracker=https://github.com/your-repo/QNetPlanner/issues
