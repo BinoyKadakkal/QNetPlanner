@@ -61,6 +61,7 @@ class NetSense:
         self.iface = iface
         self.plugin_dir = os.path.dirname(__file__)        
         self.action = None
+        
         logger.info("Initializing NetSense plugin")
 
     def initGui(self):
@@ -75,19 +76,19 @@ class NetSense:
             self.action.triggered.connect(self.run)
             self.iface.addToolBarIcon(self.action)
             self.iface.addPluginToMenu("&NetSense", self.action)
+            
             logger.info("Added NetSense to QGIS GUI")
         except Exception:
             logger.exception("Failed to initialize GUI")
-
-    def unload(self):
-        """
-        Remove menu/toolbar items when plugin unloaded.
-        """
+    
+    def unload(self):       
         try:
             if self.action:
                 self.iface.removeToolBarIcon(self.action)
-                self.iface.removePluginMenu("&NetSense", self.action)
+                self.iface.removePluginMenu("&NetSense", self.action)            
+
             logger.info("NetSense plugin unloaded")
+
         except Exception:
             logger.exception("Error unloading NetSense plugin")
 
@@ -139,12 +140,6 @@ class NetSense:
             logger.warning("No sensor files provided")
             return
 
-        dem = dem_layer
-        if not dem.isValid():
-            QMessageBox.critical(None, "Invalid DEM", f"Could not load DEM: {dem_file}")
-            logger.error("DEM failed to load: %s", dem_file)
-            return
-               
         gateway_file = gateway_layer.source()
         dem_file = dem_layer.source()
 
@@ -152,6 +147,14 @@ class NetSense:
             "Dialog inputs: gateway=%s dem=%s sensor_types=%s",
             gateway_file, dem_file, list(sensor_files_dict.keys())
         )
+        
+        dem = dem_layer
+        if not dem.isValid():
+            QMessageBox.critical(None, "Invalid DEM", f"Could not load DEM: {dem_file}")
+            logger.error("DEM failed to load: %s", dem_file)
+            return
+         
+        
         
         # Run viewshed analysis
         logger.info("Starting viewshed analysis...")

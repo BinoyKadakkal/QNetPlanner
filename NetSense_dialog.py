@@ -3,7 +3,7 @@ import os
 from qgis.PyQt import uic # type: ignore
 from qgis.PyQt.QtWidgets import ( # type: ignore
     QDialog, QFileDialog, QTableWidgetItem,
-    QPushButton, QSpinBox, QMessageBox, QHBoxLayout, QWidget
+    QPushButton, QSpinBox, QMessageBox, QHBoxLayout, QWidget, QTextBrowser
 )
 from qgis.PyQt.QtCore import Qt # type: ignore
 from qgis.core import QgsProject, QgsMapLayer, QgsWkbTypes # type: ignore
@@ -20,7 +20,10 @@ class NetSenseDialog(QDialog, FORM_CLASS):
     def __init__(self, parent=None):
         super(NetSenseDialog, self).__init__(parent)
         self.setupUi(self)
-
+        
+        
+        self._init_description()
+        
         self.buttonBox.accepted.connect(self.accept)
         self.buttonBox.rejected.connect(self.reject)
 
@@ -336,6 +339,63 @@ class NetSenseDialog(QDialog, FORM_CLASS):
             select_counts[stype] = int(cnt) if cnt and int(cnt) > 0 else None
         return sensor_files, select_counts
 
+    def _init_description(self):
+        """
+        Initialize the right-side description panel.
+        This mimics QGIS Processing toolbox help.
+        """
+        if not hasattr(self, "descriptionBrowser"):
+            logger.warning("Description browser not found in UI")
+            return
+
+        self.descriptionBrowser.setHtml("""
+        <style>
+            body { font-size: 11pt; line-height: 1.45; }
+            h3 { margin-top: 6px; }
+            ul { margin-left: 14px; }
+            li { margin-bottom: 4px; }
+        </style>
+
+        <h3>NetSense</h3>
+        <p>
+        <b>NetSense</b> is a decision-support QGIS plugin that determines the
+        <b>minimum number of IoT gateways and sensors</b> required to
+        optimally cover a given area.
+        </p>
+
+        <h3>Workflow</h3>
+        <ol>
+            <li>Select gateway candidate locations</li>
+            <li>Select DEM for viewshed analysis</li>
+            <li>Add sensor types and datasets</li>
+            <li>Run optimization</li>
+        </ol>
+
+        <h3>Inputs</h3>
+        <ul>
+            <li>Point vector layer (Gateways)</li>
+            <li>DEM raster</li>
+            <li>Point vector layers (Sensors)</li>
+        </ul>
+
+        <h3>Outputs</h3>
+        <ul>
+            <li>Selected gateways</li>
+            <li>Selected sensors</li>
+            <li>Viewshed rasters (auto-added to QGIS)</li>
+            <li>GeoJSON result file</li>
+        </ul>
+
+        <p style="color:#cc0000;">
+            <b>Tips:</b>
+            <ul style="margin-left:15px; color:#cc0000;">
+                <li>Layers added to the project are automatically listed in the dropdown menus.</li>
+                <li>Ensure the cost value is set within the range of 1 to 10.</li>
+            </ul>
+        </p>
+        """)
+
+    
     def show_log_window(self):
         try:
             logpath = os.path.join(os.path.dirname(__file__), "netsense.log")
