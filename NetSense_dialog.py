@@ -3,7 +3,7 @@ import os
 from qgis.PyQt import uic # type: ignore
 from qgis.PyQt.QtWidgets import ( # type: ignore
     QDialog, QFileDialog, QTableWidgetItem,
-    QPushButton, QSpinBox, QMessageBox, QHBoxLayout, QWidget
+    QPushButton, QSpinBox, QMessageBox, QHBoxLayout, QWidget, QTextBrowser
 )
 from qgis.PyQt.QtCore import Qt # type: ignore
 from qgis.core import QgsProject, QgsMapLayer, QgsWkbTypes # type: ignore
@@ -20,7 +20,10 @@ class NetSenseDialog(QDialog, FORM_CLASS):
     def __init__(self, parent=None):
         super(NetSenseDialog, self).__init__(parent)
         self.setupUi(self)
-
+        
+        
+        self._init_description()
+        
         self.buttonBox.accepted.connect(self.accept)
         self.buttonBox.rejected.connect(self.reject)
 
@@ -61,7 +64,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
             "Vector layers (*.shp *.geojson *.gpkg);;All files (*)"
         )
         if not path:
-            logger.info("Gateway selection cancelled by user")
+            logger.debug("Gateway selection cancelled by user")
             return
 
         layer = QgsVectorLayer(path, os.path.basename(path), "ogr")
@@ -79,10 +82,9 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         if idx >= 0:
             self.gatewayLayerCombo.setCurrentIndex(idx)
             logger.info(
-            "Gateway layer selected: %s (ID: %s)",
-            layer.name(),
-            layer.id()
-            )
+            "Gateway layer selected: %s", 
+            layer.name()
+            )            
     
     def browse_dem_layer(self):
         path, _ = QFileDialog.getOpenFileName(
@@ -92,7 +94,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
             "Raster layers (*.tif *.tiff *.img);;All files (*)"
         )
         if not path:
-            logger.info("DEM selection cancelled by user")
+            logger.debug("DEM selection cancelled by user")
             return
 
         layer = QgsRasterLayer(path, os.path.basename(path))
@@ -120,18 +122,16 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         layer = self.gatewayLayerCombo.itemData(idx)
         if layer:
             logger.info(
-                "Gateway layer selected from combo: %s (ID: %s)",
-                layer.name(),
-                layer.id()
+                "Gateway layer selected from combo: %s",
+                layer.name()
             )
 
     def _on_dem_combo_changed(self, idx):
         layer = self.demLayerCombo.itemData(idx)
         if layer:
             logger.info(
-                "DEM layer selected from combo: %s (ID: %s)",
-                layer.name(),
-                layer.id()
+                "DEM layer selected from combo: %s",
+                layer.name()
             )
     
     def _on_sensor_layer_changed(self, row, layer):
@@ -140,7 +140,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         stype = self.sensorTable.item(row, 0).text()
         self._ensure_config_key_for_row(row, stype)
         self.sensor_config[stype]["files"] = [layer.source()]
-        logger.info("Sensor layer set for %s: %s", stype, layer.source())
+        logger.debug("Sensor layer set for %s: %s", stype, layer.source())
     
     def populate_gateway_layers(self):
         self.gatewayLayerCombo.clear()
@@ -160,7 +160,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
                 if layer.geometryType() == QgsWkbTypes.PointGeometry:
                     combo.addItem(layer.name(), layer)
 
-        logger.info("Sensor layer combo populated with %d layers", combo.count())
+        logger.debug("Sensor layer combo populated with %d layers", combo.count())
 
     def populate_dem_layers(self):
         self.demLayerCombo.clear()
@@ -223,7 +223,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
         remove_btn.clicked.connect(lambda _, r=row: self._remove_row(r))
         self.sensorTable.setCellWidget(row, 4, remove_btn)
 
-        logger.info("Added sensor row: %s", sensor_name)
+        logger.debug("Added sensor row: %s", sensor_name)
 
     def _on_sensor_name_changed(self, item):
         old_name = item.data(Qt.UserRole)
@@ -234,7 +234,7 @@ class NetSenseDialog(QDialog, FORM_CLASS):
 
         if old_name in self.sensor_config:
             self.sensor_config[new_name] = self.sensor_config.pop(old_name)
-            logger.info("Sensor type renamed: %s -> %s", old_name, new_name)
+            logger.debug("Sensor type renamed: %s -> %s", old_name, new_name)
         else:
             self.sensor_config[new_name] = {"files": [], "count": 0}
             logger.info("New sensor type created: %s", new_name)
@@ -339,6 +339,63 @@ class NetSenseDialog(QDialog, FORM_CLASS):
             select_counts[stype] = int(cnt) if cnt and int(cnt) > 0 else None
         return sensor_files, select_counts
 
+    def _init_description(self):
+        """
+        Initialize the right-side description panel.
+        This mimics QGIS Processing toolbox help.
+        """
+        if not hasattr(self, "descriptionBrowser"):
+            logger.warning("Description browser not found in UI")
+            return
+
+        self.descriptionBrowser.setHtml("""
+        <style>
+            body { font-size: 11pt; line-height: 1.45; }
+            h3 { margin-top: 6px; }
+            ul { margin-left: 14px; }
+            li { margin-bottom: 4px; }
+        </style>
+
+        <h3>NetSense</h3>
+        <p>
+        <b>NetSense</b> is a decision-support QGIS plugin that determines the
+        <b>minimum number of IoT gateways and sensors</b> required to
+        optimally cover a given area.
+        </p>
+
+        <h3>Workflow</h3>
+        <ol>
+            <li>Select gateway candidate locations</li>
+            <li>Select DEM for viewshed analysis</li>
+            <li>Add sensor types and datasets</li>
+            <li>Run optimization</li>
+        </ol>
+
+        <h3>Inputs</h3>
+        <ul>
+            <li>Point vector layer (Gateways)</li>
+            <li>DEM raster</li>
+            <li>Point vector layers (Sensors)</li>
+        </ul>
+
+        <h3>Outputs</h3>
+        <ul>
+            <li>Selected gateways</li>
+            <li>Selected sensors</li>
+            <li>Viewshed rasters (auto-added to QGIS)</li>
+            <li>GeoJSON result file</li>
+        </ul>
+
+        <p style="color:#cc0000;">
+            <b>Tips:</b>
+            <ul style="margin-left:15px; color:#cc0000;">
+                <li>Layers added to the project are automatically listed in the dropdown menus.</li>
+                <li>Ensure the cost value is set within the range of 1 to 10.</li>
+            </ul>
+        </p>
+        """)
+
+    
     def show_log_window(self):
         try:
             logpath = os.path.join(os.path.dirname(__file__), "netsense.log")

@@ -61,6 +61,7 @@ class NetSense:
         self.iface = iface
         self.plugin_dir = os.path.dirname(__file__)        
         self.action = None
+        
         logger.info("Initializing NetSense plugin")
 
     def initGui(self):
@@ -75,19 +76,19 @@ class NetSense:
             self.action.triggered.connect(self.run)
             self.iface.addToolBarIcon(self.action)
             self.iface.addPluginToMenu("&NetSense", self.action)
+            
             logger.info("Added NetSense to QGIS GUI")
         except Exception:
             logger.exception("Failed to initialize GUI")
-
-    def unload(self):
-        """
-        Remove menu/toolbar items when plugin unloaded.
-        """
+    
+    def unload(self):       
         try:
             if self.action:
                 self.iface.removeToolBarIcon(self.action)
-                self.iface.removePluginMenu("&NetSense", self.action)
+                self.iface.removePluginMenu("&NetSense", self.action)            
+
             logger.info("NetSense plugin unloaded")
+
         except Exception:
             logger.exception("Error unloading NetSense plugin")
 
@@ -99,199 +100,154 @@ class NetSense:
         logger.info("NetSense plugin run started")
         
         dlg = NetSenseDialog(parent=self.iface.mainWindow())
-        try:
-            # Show dialog; if user cancels, exit quietly
-            ok = dlg.exec_()
-            if not ok:
-                logger.info("User canceled the dialog, exiting plugin")
-                return
-
-            # Gather inputs from dialog
-            gateway_file = None
-            dem_file = None
-            try:
-                gateway_layer = dlg.get_selected_gateway_layer()
-            except Exception:
-                logger.debug("gatewayPath not available in UI")
-            try:
-                dem_layer = dlg.get_selected_dem_layer()
-            except Exception:
-                logger.debug("demPath not available in UI")
-
-            sensor_files_dict, select_counts = dlg.get_sensor_files_dict_and_counts()
-            
-            # Validate essential inputs
-            if gateway_layer is None:
-                QMessageBox.warning(None, "Missing input", "Please select a gateway layer.")
-                return
-
-            if dem_layer is None:
-                QMessageBox.warning(None, "Missing input", "Please select a DEM layer.")
-                return
-
-            if not sensor_files_dict or all(len(v) == 0 for v in sensor_files_dict.values()):
-                QMessageBox.warning(None, "Missing input", "Please add at least one sensor type and attach file(s).")
-                logger.warning("No sensor files provided")
-                return
-
-            dem = dem_layer
-            if not dem.isValid():
-                QMessageBox.critical(None, "Invalid DEM", f"Could not load DEM: {dem_file}")
-                logger.error("DEM failed to load: %s", dem_file)
-                return
-
-            # ---- VALIDATION: ensure at least one sensor layer selected ----
-            if not sensor_files_dict or all(len(v) == 0 for v in sensor_files_dict.values()):
-                QMessageBox.warning(
-                    None,
-                    "Missing sensor layers",
-                    "Please select at least one sensor layer (dropdown or browse)."
-                )
-                return
-            
-            gateway_file = gateway_layer.source()
-            dem_file = dem_layer.source()
-
-            logger.info(
-                "Dialog inputs: gateway=%s dem=%s sensor_types=%s",
-                gateway_file, dem_file, list(sensor_files_dict.keys())
-            )
-            
-            # Run viewshed analysis
-            logger.info("Starting viewshed analysis...")
-            try:
-                (
-                    coverage_map,
-                    reverse_sensor_map,
-                    gateway_positions,
-                    sensor_positions,
-                    viewshed_paths,
-                    gateway_attr_costs,
-                    sensor_attr_costs
-                ) = run_viewshed_analysis(
-                        gateway_file,
-                        sensor_files_dict,
-                        dem_file
-                )
-
-            except Exception as e:
-                logger.exception("Viewshed Analysis Failed: %s", e)
-                QMessageBox.critical(None, "Viewshed Analysis Failed", f"Viewshed analysis failed:\n{e}")
-                return
-
-            logger.info("Viewshed analysis completed.")
-            logger.debug("Coverage map: %s", coverage_map)
-
-            # Compute costs (gateway and sensors) using costs pipeline
-            try:
-                costs_out = compute_all_costs_pipeline(
-                    dem_path=dem_file,
-                    gateway_positions=gateway_positions,
-                    sensor_positions=sensor_positions,
-                    viewshed_paths=viewshed_paths,
-                    coverage_map=coverage_map,
-                    gateway_attr_costs=gateway_attr_costs,
-                    sensor_attr_costs=sensor_attr_costs,
-                    gateway_weights=None,
-                    sensor_weights=None,
-                    gateway_selection_for_sensor_distances=list(gateway_positions.keys()),
-                    reverse_sensor_map=reverse_sensor_map
-                )
-            except Exception as e:
-                logger.exception("Cost computation failed: %s", e)
-                QMessageBox.critical(None, "Cost Computation Failed", f"Cost computation failed:\n{e}")
-                return
-
-            gateway_costs = costs_out.get("gateway_costs", {})
-            sensor_costs_flat = costs_out.get("sensor_costs", {})
-
-            logger.info("Costs computed. Gateways: %s", gateway_costs.keys())
-            logger.debug("Sensor flat costs sample: %s", dict(list(sensor_costs_flat.items())[:10]))
-
-            # Reshape sensor costs into per-type mapping required by optimizer
-            sensor_costs_by_type = {}
-            for gid, cost in sensor_costs_flat.items():
-                stype, orig_fid = reverse_sensor_map.get(gid, (None, None))
-                if stype is None:
-                    stype = "unknown"
-                sensor_costs_by_type.setdefault(stype, {})[gid] = cost
-
-            # Prepare select_counts for optimizer (stype -> int or None)
-            select_counts_for_optimizer = select_counts or {}
-
-            logger.info("Starting optimization...")
-            try:
-                result = generalized_optimizer(
-                    coverage_map=coverage_map,
-                    gateway_costs=gateway_costs,
-                    sensor_costs=sensor_costs_by_type,
-                    select_counts=select_counts_for_optimizer,
-                    require_at_least_one_per_type=False,
-                    solver_preference=None,
-                    solver_msg=False
-                )
-            except Exception as e:
-                logger.exception("Optimization failed: %s", e)
-                QMessageBox.critical(None, "Optimization Failed", f"Optimization failed:\n{e}")
-                return
-
-            # Present results
-            status = result.get("status", "Unknown")
-            selected_gateways = result.get("selected_gateways", [])
-            selected_sensors = result.get("selected_sensors", {})
-
-            # -------------------------------------------------
-            # Export viewsheds for SELECTED gateways only
-            # -------------------------------------------------
-            # Use the same folder where GeoJSON will be saved
-            # (ask later, but keep path ready)
-            temp_out_dir = os.path.dirname(out_path) if 'out_path' in locals() else self.plugin_dir
-
-            try:
-                exported_viewsheds = export_selected_viewsheds(
-                    viewshed_paths=viewshed_paths,
-                    selected_gateways=selected_gateways,
-                    output_dir=temp_out_dir,
-                    iface=self.iface
-                )
-                logger.info("Viewshed rasters exported: %s", exported_viewsheds)
-            except Exception as e:
-                logger.exception("Failed to export viewsheds: %s", e)
-
-            # Build readable outputs
-            gw_lines = []
-            for gw in selected_gateways:
-                cost = gateway_costs.get(gw, "N/A")
-                pos = gateway_positions.get(gw, ("N/A", "N/A"))
-                gw_lines.append(f"Gateway {gw} @ {pos}  cost={cost}")
-
-            sensor_lines = []
-            for stype, gids in selected_sensors.items():
-                for gid in gids:
-                    cost = sensor_costs_by_type.get(stype, {}).get(gid, "N/A")
-                    pos = sensor_positions.get(gid, ("N/A", "N/A"))
-                    sensor_lines.append(f"{stype} sensor {gid} @ {pos} cost={cost}")
-
-            summary = f"Status: {status}\n\nSelected Gateways:\n"
-            summary += ("\n".join(gw_lines) if gw_lines else " None\n")
-            summary += "\n\nSelected Sensors:\n"
-            summary += ("\n".join(sensor_lines) if sensor_lines else " None\n")
-
-            logger.info("Optimization finished: %s", status)
-            logger.debug("Selected gateways: %s", selected_gateways)
-            logger.debug("Selected sensors: %s", selected_sensors)
-
-            #QMessageBox.information(None, "NetSense Result", summary)
-
-        except Exception as ex_main:
-            # Catch-all
-            logger.exception("Unhandled error in NetSense.run(): %s", ex_main)
-            tb = traceback.format_exc()
-            QMessageBox.critical(None, "NetSense Error", f"An unexpected error occurred:\n{ex_main}\n\n{tb}")
+        
+        # Show dialog; if user cancels, exit quietly
+        ok = dlg.exec_()
+        if not ok:
+            logger.info("User canceled the dialog, exiting plugin")
             return
 
+        # Gather inputs from dialog
+        gateway_file = None
+        dem_file = None
+        gateway_layer = None
+        dem_layer = None
 
-                # Ask user where to save results (GeoJSON single file)
+        try:
+            gateway_layer = dlg.get_selected_gateway_layer()
+        except Exception:
+            logger.debug("gatewayPath not available in UI")
+
+        try:
+            dem_layer = dlg.get_selected_dem_layer()
+        except Exception:
+            logger.debug("demPath not available in UI")
+
+
+        sensor_files_dict, select_counts = dlg.get_sensor_files_dict_and_counts()
+        
+        # Validate essential inputs
+        if gateway_layer is None:
+            QMessageBox.warning(None, "Missing input", "Please select a gateway layer.")
+            return
+
+        if dem_layer is None:
+            QMessageBox.warning(None, "Missing input", "Please select a DEM layer.")
+            return
+
+        if not sensor_files_dict or all(len(v) == 0 for v in sensor_files_dict.values()):
+            QMessageBox.warning(None, "Missing input", "Please add at least one sensor type and attach file(s).")
+            logger.warning("No sensor files provided")
+            return
+
+        gateway_file = gateway_layer.source()
+        dem_file = dem_layer.source()
+
+        logger.info(
+            "Dialog inputs: gateway=%s dem=%s sensor_types=%s",
+            gateway_file, dem_file, list(sensor_files_dict.keys())
+        )
+        
+        dem = dem_layer
+        if not dem.isValid():
+            QMessageBox.critical(None, "Invalid DEM", f"Could not load DEM: {dem_file}")
+            logger.error("DEM failed to load: %s", dem_file)
+            return
+         
+        
+        
+        # Run viewshed analysis
+        logger.info("Starting viewshed analysis...")
+        try:
+            (
+                coverage_map,
+                reverse_sensor_map,
+                gateway_positions,
+                sensor_positions,
+                viewshed_paths,
+                gateway_attr_costs,
+                sensor_attr_costs
+            ) = run_viewshed_analysis(
+                    gateway_file,
+                    sensor_files_dict,
+                    dem_file
+            )
+
+        except Exception as e:
+            logger.exception("Viewshed Analysis Failed: %s", e)
+            QMessageBox.critical(None, "Viewshed Analysis Failed", f"Viewshed analysis failed:\n{e}")
+            return
+
+        logger.info("Viewshed analysis completed.")
+        logger.debug("Coverage map: %s", coverage_map)
+
+        # Compute costs (gateway and sensors) using costs pipeline
+        try:
+            costs_out = compute_all_costs_pipeline(
+                dem_path=dem_file,
+                gateway_positions=gateway_positions,
+                sensor_positions=sensor_positions,
+                viewshed_paths=viewshed_paths,
+                coverage_map=coverage_map,
+                gateway_attr_costs=gateway_attr_costs,
+                sensor_attr_costs=sensor_attr_costs,
+                gateway_weights=None,
+                sensor_weights=None,
+                gateway_selection_for_sensor_distances=list(gateway_positions.keys()),
+                reverse_sensor_map=reverse_sensor_map
+            )
+        except Exception as e:
+            logger.exception("Cost computation failed: %s", e)
+            QMessageBox.critical(None, "Cost Computation Failed", f"Cost computation failed:\n{e}")
+            return
+
+        gateway_costs = costs_out.get("gateway_costs", {})
+        sensor_costs_flat = costs_out.get("sensor_costs", {})
+
+        logger.info("Costs computed. Gateways: %s", gateway_costs.keys())
+        logger.debug("Sensor flat costs sample: %s", dict(list(sensor_costs_flat.items())[:10]))
+
+        # Reshape sensor costs into per-type mapping required by optimizer
+        sensor_costs_by_type = {}
+        for gid, cost in sensor_costs_flat.items():
+            stype, orig_fid = reverse_sensor_map.get(gid, (None, None))
+            if stype is None:
+                stype = "unknown"
+            sensor_costs_by_type.setdefault(stype, {})[gid] = cost
+
+        # Prepare select_counts for optimizer (stype -> int or None)
+        select_counts_for_optimizer = select_counts or {}
+
+        logger.info("Starting optimization...")
+        try:
+            result = generalized_optimizer(
+                coverage_map=coverage_map,
+                gateway_costs=gateway_costs,
+                sensor_costs=sensor_costs_by_type,
+                select_counts=select_counts_for_optimizer,
+                require_at_least_one_per_type=False,
+                solver_preference=None,
+                solver_msg=False
+            )
+        except Exception as e:
+            logger.exception("Optimization failed: %s", e)
+            QMessageBox.critical(None, "Optimization Failed", f"Optimization failed:\n{e}")
+            return
+
+        # Present results
+        status = result.get("status", "Unknown")
+        selected_gateways = result.get("selected_gateways", [])
+        selected_sensors = result.get("selected_sensors", {})
+
+        if not selected_gateways:
+            QMessageBox.information(
+                None,
+                "NetSense",
+                "Optimization completed, but no gateways were selected."
+            )
+            return
+        
+        # Ask user where to save results (GeoJSON single file)
         out_path, _ = QtWidgets.QFileDialog.getSaveFileName(
             None,
             "Save NetSense result (GeoJSON)",
@@ -302,9 +258,9 @@ class NetSense:
             logger.info("User cancelled save dialog")
             return
 
-        # -------------------------------------------------
-        # Export viewsheds for SELECTED gateways (FINAL)
-        # -------------------------------------------------
+        # ---------------------------------------
+        # Export viewsheds for SELECTED gateways 
+        # ---------------------------------------
         out_dir = os.path.dirname(out_path)
 
         try:
