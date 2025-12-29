@@ -27,11 +27,66 @@ The plugin prioritizes locations based on cost, elevation, and spatial coverage,
   - Elevation and terrain influence (assigned lower significance)
 
 
-- #### Reusable for Multiple Domains
+- #### Adaptable to Multiple Use Cases
     Although primarily intended for network planning, the underlying optimization logic can be extended to:
   - Infrastructure and facility placement
   - Spatial resource allocation
   - Coverage-based optimization problems
+
+--------------------------------------------------
+### Installation
+#### Prerequisite
+
+QNetPlanner requires the **PuLP** Python library for performing optimization tasks.  
+
+PuLP may be installed using one of the following approaches:
+
+- **Using QPIP (recommended):**  
+  Install the *QPIP* plugin from the QGIS Plugin Repository and use it to install the pulp package within the active QGIS environment.
+
+- **Manual installation (advanced users):**  
+  Install PuLP directly into the Python environment associated with your QGIS installation.
+#### Method 1: Installation from ZIP
+1. Download the QNetPlanner plugin as a ZIP archive.
+
+2. Open QGIS and navigate to:  
+    ***Plugins → Manage and Install Plugins → Install from ZIP***
+3. Select the downloaded ZIP file and proceed with the installation.
+4. Restart QGIS if prompted.
+5. Enable **QNetPlanner** from the Plugins menu.
+
+#### Method 2: Developer Installation
+
+For development or testing purposes:
+
+```bash
+git clone <repository-url>
+```
+---
+### Usage
+
+1. Load the required input layers ( gateway candidates, sensor candidates, and DEM layer ) into the QGIS project.
+
+2. Launch the plugin from:
+   **Plugins → QNetPlanner**
+3. Select the gateway layer and DEM layer from the dropdown menus.
+4. Add one or more sensor types and associate the corresponding point datasets.
+5. Specify the maximum number of sensors to be selected for each sensor type.
+6. Execute the optimization process to generate the results.
+7. The output layers will be automatically added to the QGIS project.
+
+----------------
+### License
+
+QNetPlanner is released under the **GNU General Public License (GPL), Version 3 or later**.  
+A copy of this license is provided in the `LICENSE.txt` file included with the QNetPlanner plugin and its source code repository, and is also available at https://www.gnu.org/licenses/.
+
+Developing QNetPlanner under this license ensures that users are free to inspect, use, and modify the source code.  
+It further guarantees continued access to a free and open-source version of the software that may be redistributed and adapted in accordance with the terms of the GPL.
+
+
+
+
 
 
 
