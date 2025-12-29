@@ -3,6 +3,7 @@ name=QNetPlanner
 description=Optimizes IoT gateway and sensor placement using viewshed analysis and ILP optimization
 version=1.0
 qgisMinimumVersion=3.0
+license=GPL v3
 author=Binoy C
 email=your_email@example.com
 about=This plugin calculates optimal gateway and sensor placement using DEM-based visibility and integer linear programming.
