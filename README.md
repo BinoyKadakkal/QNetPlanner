@@ -1,6 +1,8 @@
 # QNetPlanner QGIS Plugin
 -----------------------------
 ## Smart Network Planning Plugin for QGIS
+![QNetPlanner plugin interface](Images/QNetPlanner_Interface.png)
+
 
 
 ### Description
