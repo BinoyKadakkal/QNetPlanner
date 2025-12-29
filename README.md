@@ -1,3 +1,7 @@
+<img src="icon.png" width="48" align="left">
+
+# QNetPlanner QGIS Plugin
+
 # QNetPlanner QGIS Plugin
 -----------------------------
 ## Smart Network Planning Plugin for QGIS
