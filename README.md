@@ -88,6 +88,16 @@ A copy of this license is provided in the `LICENSE.txt` file included with the Q
 Developing QNetPlanner under this license ensures that users are free to inspect, use, and modify the source code.  
 It further guarantees continued access to a free and open-source version of the software that may be redistributed and adapted in accordance with the terms of the GPL.
 
+---
+### Support
+If you need assistance, you can reach us through the following channels:
+- Refer to the QNetPlanner documentation for detailed guidance and usage instructions
+
+- Submit questions, bug reports, feature requests, or enhancement suggestions via GitLab Issues:
+  [Report an Issue](https://gitlab.com/binoy194/QNetPlanner/-/issues)
+
+- Contact the development team directly at: [binoykdl003@gmail.com](mailto:binoykdl003@gmail.com) ; 
+[kavyask304@gmail.com](mailto:kavyask304@gmail.com)
 
 
 
