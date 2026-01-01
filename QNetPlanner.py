@@ -1,10 +1,22 @@
-# QNetPlanner.py
+'''
+==========QNetPlanner - Main Plugin Controller===========
+
+Gitlab:
+    https://gitlab.com/binoy194/QNetPlanner
+email:
+    binoy194@gmail.com
+
+Author:
+    Binoy C
+Contributers:
+    Kavya S K
+
+'''
 import os
 import traceback
-from qgis.PyQt import QtWidgets # type: ignore
-from qgis.PyQt.QtWidgets import QAction, QMessageBox # type: ignore
-from qgis.PyQt.QtGui import QIcon # type: ignore
-
+from qgis.PyQt import QtWidgets
+from qgis.PyQt.QtWidgets import QAction, QMessageBox
+from qgis.PyQt.QtGui import QIcon
 from .QNetPlanner_dialog import QNetPlannerDialog
 from .processing_utils import run_viewshed_analysis, reproject_if_needed
 from .costs import compute_all_costs_pipeline
@@ -22,9 +34,8 @@ def export_selected_viewsheds(
     output_dir: str,
     iface=None
 ):
-    """
-    Export viewshed rasters ONLY for selected gateways.
-    """
+    
+    #Export viewshed rasters for selected gateways.
     vs_dir = os.path.join(output_dir, "viewsheds")
     os.makedirs(vs_dir, exist_ok=True)
 
@@ -50,24 +61,19 @@ def export_selected_viewsheds(
     return exported
 
 class QNetPlanner:
-    """
-    Main plugin class for QNetPlanner.
-    """
-
     def __init__(self, iface):
-        """
-        iface: QGIS interface instance injected by QGIS when plugin loads.
-        """
         self.iface = iface
         self.plugin_dir = os.path.dirname(__file__)        
         self.action = None
         
-        logger.info("Initializing QNetPlanner plugin")
+        logger.info("""
+\\]]==================================================================[[//
+\\]]   Q N E T P L A N N E R                                                                                                                      [[//
+\\]]   QGIS Network Planning & Optimization                                                                                  [[//
+\\]]==================================================================[[//
+""")
 
     def initGui(self):
-        """
-        Called by QGIS to create menu/toolbar entries.
-        """
         try:
             icon_path = os.path.join(self.plugin_dir, "icon.png")
             if not os.path.exists(icon_path):
@@ -93,10 +99,6 @@ class QNetPlanner:
             logger.exception("Error unloading QNetPlanner plugin")
 
     def run(self):
-        """
-        Called when the user clicks the plugin action.
-        Shows dialog, runs viewshed -> cost -> optimization pipeline and reports results.
-        """
         logger.info("QNetPlanner plugin run started")
         
         dlg = QNetPlannerDialog(parent=self.iface.mainWindow())
@@ -283,7 +285,7 @@ class QNetPlanner:
                 f"Viewsheds could not be exported:\n{e}"
             )
 
-        # Build assigned_map (best-effort: list of gateways covering each sensor from coverage_map)
+        # Build assigned_map
         assigned_map = {}
         # coverage_map: {gw_id: {stype: [sensor_gid,...], ...}, ...}
         for gw_id, stype_map in (coverage_map or {}).items():
@@ -303,7 +305,7 @@ class QNetPlanner:
         # -----------------------
         # Normalize final cost dicts
         # -----------------------
-        # sensor_costs_flat is expected to be {gid: cost}
+        # sensor_costs_flat: {gid: cost}
         final_sensor_costs = {}
         if sensor_costs_flat:
             for k, v in sensor_costs_flat.items():
@@ -312,7 +314,7 @@ class QNetPlanner:
                 except Exception:
                     final_sensor_costs[k] = v
 
-        # gateway_costs is expected to be {gw_id: cost} (or list). Normalize to dict int->float
+        # gateway_costs: {gw_id: cost} (or list). Normalize to dict int->float
         final_gateway_costs = {}
         if isinstance(gateway_costs, dict):
             for k, v in gateway_costs.items():
@@ -321,7 +323,7 @@ class QNetPlanner:
                 except Exception:
                     final_gateway_costs[k] = v
         elif isinstance(gateway_costs, (list, tuple)):
-            # map list entries to available gateway_positions order (best-effort)
+            # map list entries to available gateway_positions order
             gw_ids = list(gateway_positions.keys())
             for idx, gw_id in enumerate(gw_ids):
                 if idx < len(gateway_costs):

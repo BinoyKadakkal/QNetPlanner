@@ -1,10 +1,20 @@
 # optimization.py
 """
-QNetPlanner optimization module.
+==========QNetPlanner - optimization module===========
 
 Provides:
  - generalized_optimizer(...)  : main ILP entry (auto-detect solver)
  - greedy_fallback(...)        : fallback greedy solver
+
+ Gitlab:
+    https://gitlab.com/binoy194/QNetPlanner
+email:
+    binoy194@gmail.com
+
+Author:
+    Binoy C
+Contributers:
+    Kavya S K
 """
 
 import logging

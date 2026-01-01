@@ -1,11 +1,22 @@
-# io_utils.py
 """
-QNetPlanner I/O utilities (updated).
+==========QNetPlanner - Cost calculation module===========
+QNetPlanner I/O utilities
 Provides:
  - save_results_geojson(...) : write one GeoJSON containing gateways + sensors
  - save_results_gpkg(...)    : write a GeoPackage (optional)
 
 This file's save_results_geojson() signature matches the call used in QNetPlanner.run().
+
+
+Gitlab:
+    https://gitlab.com/binoy194/QNetPlanner
+email:
+    binoy194@gmail.com
+
+Author:
+    Binoy C
+Contributers:
+    Kavya S K
 """
 
 import os
@@ -186,7 +197,7 @@ def save_results_geojson(
     # remove existing file
     _safe_remove(out_geojson_path)
 
-    # write memory layer to GeoJSON (supporting different QGIS versions)
+    # write memory layer to GeoJSON
     dest_crs = QgsCoordinateReferenceSystem("EPSG:4326")
     writer_result = QgsVectorFileWriter.writeAsVectorFormat(mem_layer, out_geojson_path, "utf-8", dest_crs, "GeoJSON")
 
@@ -232,10 +243,7 @@ def save_results_gpkg(
     open_in_qgis=True,
     iface=None
 ):
-    """
-    Optional: save results to GeoPackage (two layers)
-    Same semantics for final costs and coverage_map as save_results_geojson.
-    """
+    
     logger.info("Saving QNetPlanner results to GeoPackage: %s", out_gpkg_path)
 
     if crs is None:

@@ -1,5 +1,5 @@
 """
-costs.py
+==========QNetPlanner - Cost calculation module===========
 
 Compute cost scores (0..10) for gateways and sensors.
 
@@ -15,6 +15,15 @@ Functions:
 Notes:
     - This implementation uses GDAL (osgeo.gdal) for raster reading.
     - In QGIS environment you may replace sampling with QgsRasterLayer sampling if preferred.
+Gitlab:
+    https://gitlab.com/binoy194/QNetPlanner
+email:
+    binoy194@gmail.com
+
+Author:
+    Binoy C
+Contributers:
+    Kavya S K
 """
 
 from osgeo import gdal
@@ -303,7 +312,7 @@ def compute_sensor_costs_for_selection(
 ):
     """
     Combine sensor factors into 0..10 cost given gateway_selection (list of gateway ids).
-    weights default: {'elevation':0.4, 'distance':0.6}
+    weights default: {'elevation':0.3, 'distance':0.7}
     For distance: nearer -> lower cost (invert=True). We invert after normalization.
     """
     if weights is None:
@@ -368,7 +377,7 @@ def compute_sensor_costs_for_selection(
 # ----------------------------
 # Top-level pipeline
 # ----------------------------
-# costs.py (patch for compute_all_costs_pipeline)
+
 def compute_all_costs_pipeline(
     dem_path: str,
     gateway_positions: Dict[int, Tuple[float, float]],
