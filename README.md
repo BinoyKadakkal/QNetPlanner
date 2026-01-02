@@ -80,6 +80,14 @@ git clone git@gitlab.com:binoy194/QNetPlanner.git
 9. Execute the optimization process to generate the results.
 10. The output layers will be automatically added to the QGIS project.
 
+----------------
+### License
+
+QNetPlanner is released under the **GNU General Public License (GPL), Version 3 or later**.  
+A copy of this license is provided in the `LICENSE.txt` file included with the QNetPlanner plugin and its source code repository, and is also available at https://www.gnu.org/licenses/.
+
+Developing QNetPlanner under this license ensures that users are free to inspect, use, and modify the source code.  
+It further guarantees continued access to a free and open-source version of the software that may be redistributed and adapted in accordance with the terms of the GPL.
 
 ---
 ### Support
