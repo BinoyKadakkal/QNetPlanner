@@ -45,9 +45,6 @@ QNetPlanner requires the **PuLP** Python library for performing optimization tas
 
 PuLP may be installed using one of the following approaches:
 
-- **Using QPIP (recommended):**  
-  Install the *QPIP* plugin from the QGIS Plugin Repository and use it to install the pulp package within the active QGIS environment.
-
 - **Manual installation (advanced users):**  
   Install PuLP directly into the Python environment associated with your QGIS installation.
 #### Method 1: Installation from ZIP
@@ -74,10 +71,14 @@ git clone <repository-url>
 2. Launch the plugin from:
    **Plugins → QNetPlanner**
 3. Select the gateway layer and DEM layer from the dropdown menus.
-4. Add one or more sensor types and associate the corresponding point datasets.
-5. Specify the maximum number of sensors to be selected for each sensor type.
-6. Execute the optimization process to generate the results.
-7. The output layers will be automatically added to the QGIS project.
+4. Add gateway range, observer height, and cost values to the attribute table using the field names range, height, and cost, respectively.
+
+5. The range and height values shall be specified in meters, and the cost value shall be a numeric (floating-point) value between 1.0 and 10.0.
+6. Add one or more sensor types and associate the corresponding point datasets.
+7. Cost of sensor can be added in attribute table with field name cost and the value shall be a numeric (floating-point) value between 1.0 and 10.0.
+8. Specify the maximum number of sensors to be selected for each sensor type.
+9. Execute the optimization process to generate the results.
+10. The output layers will be automatically added to the QGIS project.
 
 ----------------
 ### License
