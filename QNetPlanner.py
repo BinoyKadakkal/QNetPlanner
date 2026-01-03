@@ -93,7 +93,12 @@ class QNetPlanner:
                 self.iface.removeToolBarIcon(self.action)
                 self.iface.removePluginMenu("&QNetPlanner", self.action)            
 
-            logger.info("QNetPlanner plugin unloaded")
+            logpath = os.path.join(os.path.dirname(__file__), "qnetplanner.log")
+            if os.path.exists(logpath):
+                with open(logpath, "w"):
+                    pass
+
+            logger.info("QNetPlanner plugin unloaded and log cleared")
 
         except Exception:
             logger.exception("Error unloading QNetPlanner plugin")
