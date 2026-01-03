@@ -97,7 +97,7 @@ If you need assistance, you can reach us through the following channels:
 - Submit questions, bug reports, feature requests, or enhancement suggestions via GitLab Issues:
   [Report an Issue](https://gitlab.com/binoy194/QNetPlanner/-/issues)
 
-- Contact the development team directly at: [binoykdl003@gmail.com](mailto:binoykdl003@gmail.com) ; 
+- Contact the development team directly at: [binoy194@gmail.com](mailto:binoykdl003@gmail.com) ; 
 [kavyask304@gmail.com](mailto:kavyask304@gmail.com)
 
 

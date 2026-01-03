@@ -16,7 +16,7 @@ extracts cost values from the attribute table for use in subsequent processing.
 Gitlab:
     https://gitlab.com/binoy194/QNetPlanner
 email:
-    binoy194@gmail.com
+    binoy194@gmail.com, kavyask304@gmail.com
 
 Author:
     Binoy C
