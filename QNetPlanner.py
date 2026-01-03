@@ -27,7 +27,7 @@ from .logger import logger
 from .io_utils import save_results_geojson
 import shutil
 from qgis.core import QgsRasterLayer, QgsProject
-
+import logging
 def export_selected_viewsheds(
     viewshed_paths: dict,
     selected_gateways: list,
@@ -87,18 +87,21 @@ class QNetPlanner:
         except Exception:
             logger.exception("Failed to initialize GUI")
     
-    def unload(self):       
+    def unload(self):
         try:
             if self.action:
                 self.iface.removeToolBarIcon(self.action)
-                self.iface.removePluginMenu("&QNetPlanner", self.action)            
+                self.iface.removePluginMenu("&QNetPlanner", self.action)
 
-            logpath = os.path.join(os.path.dirname(__file__), "qnetplanner.log")
-            if os.path.exists(logpath):
-                with open(logpath, "w"):
-                    pass
-
-            logger.info("QNetPlanner plugin unloaded and log cleared")
+        
+            for handler in logger.handlers:
+                if isinstance(handler, logging.FileHandler):
+                   handler.acquire()
+                   try:
+                        handler.stream.seek(0)
+                        handler.stream.truncate()
+                   finally:
+                        handler.release()
 
         except Exception:
             logger.exception("Error unloading QNetPlanner plugin")
