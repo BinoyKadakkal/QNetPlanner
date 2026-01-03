@@ -65,7 +65,7 @@ class QNetPlanner:
         self.iface = iface
         self.plugin_dir = os.path.dirname(__file__)        
         self.action = None
-        
+        self.dlg = None
         logger.info("""
 \\]]==================================================================[[//
 \\]]   Q N E T P L A N N E R                                                                                                                      [[//
@@ -109,14 +109,17 @@ class QNetPlanner:
     def run(self):
         logger.info("QNetPlanner plugin run started")
         
-        dlg = QNetPlannerDialog(parent=self.iface.mainWindow())
-        
-        # Show dialog; if user cancels, exit quietly
-        ok = dlg.exec_()
-        if not ok:
-            logger.info("User canceled the dialog, exiting plugin")
-            return
+        if self.dlg is None:
+            self.dlg = QNetPlannerDialog(
+                parent=self.iface.mainWindow(),
+                plugin=self
+            )
 
+        self.dlg.show()
+        self.dlg.raise_()
+        self.dlg.activateWindow()        
+   
+    def execute(self, dlg):
         # Gather inputs from dialog
         gateway_file = None
         dem_file = None

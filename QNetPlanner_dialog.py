@@ -28,10 +28,10 @@ FORM_CLASS, _ = uic.loadUiType(os.path.join(os.path.dirname(__file__), "QNetPlan
 
 
 class QNetPlannerDialog(QDialog, FORM_CLASS):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None,  plugin=None):
         super(QNetPlannerDialog, self).__init__(parent)
         self.setupUi(self)
-        
+        self.plugin = plugin
         
         self._init_description()
         
@@ -61,6 +61,9 @@ class QNetPlannerDialog(QDialog, FORM_CLASS):
         QgsProject.instance().layersAdded.connect(self._refresh_all_sensor_combos)
         QgsProject.instance().layersRemoved.connect(self._refresh_all_sensor_combos)
 
+    def accept(self):
+        if self.plugin:
+            self.plugin.execute(self)
     def _refresh_all_sensor_combos(self):
         for r in range(self.sensorTable.rowCount()):
             combo = self.sensorTable.cellWidget(r, 1)
