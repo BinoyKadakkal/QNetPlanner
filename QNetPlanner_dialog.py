@@ -1,15 +1,26 @@
-# QNetPlanner_dialog.py
+"""========QNetPlanner_dialog.py=============
+Gitlab:
+    https://gitlab.com/binoy194/QNetPlanner
+email:
+    binoy194@gmail.com
+    kavyask304@gmail.com
+
+Authors:
+    Binoy C
+    Kavya S K
+
+"""
 import os
-from qgis.PyQt import uic # type: ignore
-from qgis.PyQt.QtWidgets import ( # type: ignore
+from qgis.PyQt import uic 
+from qgis.PyQt.QtWidgets import (
     QDialog, QFileDialog, QTableWidgetItem,
-    QPushButton, QSpinBox, QMessageBox, QHBoxLayout, QWidget, QTextBrowser
+    QPushButton, QSpinBox, QMessageBox, QHBoxLayout, QWidget, QTextBrowser, QComboBox, QTextEdit, QVBoxLayout
 )
-from qgis.PyQt.QtCore import Qt # type: ignore
-from qgis.core import QgsProject, QgsMapLayer, QgsWkbTypes # type: ignore
-from qgis.PyQt.QtWidgets import QComboBox # type: ignore
-from qgis.core import QgsVectorLayer # type: ignore
-from qgis.core import QgsRasterLayer # type: ignore
+from qgis.PyQt.QtCore import Qt, QTimer
+from qgis.core import QgsProject, QgsMapLayer, QgsWkbTypes
+from qgis.PyQt.QtGui import QTextCursor
+from qgis.core import QgsVectorLayer 
+from qgis.core import QgsRasterLayer 
 from .logger import logger
 
 
@@ -17,10 +28,10 @@ FORM_CLASS, _ = uic.loadUiType(os.path.join(os.path.dirname(__file__), "QNetPlan
 
 
 class QNetPlannerDialog(QDialog, FORM_CLASS):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None,  plugin=None):
         super(QNetPlannerDialog, self).__init__(parent)
         self.setupUi(self)
-        
+        self.plugin = plugin
         
         self._init_description()
         
@@ -50,6 +61,9 @@ class QNetPlannerDialog(QDialog, FORM_CLASS):
         QgsProject.instance().layersAdded.connect(self._refresh_all_sensor_combos)
         QgsProject.instance().layersRemoved.connect(self._refresh_all_sensor_combos)
 
+    def accept(self):
+        if self.plugin:
+            self.plugin.execute(self)
     def _refresh_all_sensor_combos(self):
         for r in range(self.sensorTable.rowCount()):
             combo = self.sensorTable.cellWidget(r, 1)
@@ -424,26 +438,81 @@ class QNetPlannerDialog(QDialog, FORM_CLASS):
         </p>
         """)
 
+    def _refresh_log_incremental(self):
+        try:
+            if not os.path.exists(self._log_path):
+                return
+
+            # Handle log truncation (e.g. cleared)
+            if os.path.getsize(self._log_path) < self._log_file_pos:
+                self._log_file_pos = 0
+                self._log_text.clear()
+
+            with open(self._log_path, "r") as fh:
+                fh.seek(self._log_file_pos)
+                new_text = fh.read()
+                self._log_file_pos = fh.tell()
+
+            if new_text:
+                self._log_text.moveCursor(QTextCursor.End)
+                self._log_text.insertPlainText(new_text)
+                self._log_text.verticalScrollBar().setValue(
+                    self._log_text.verticalScrollBar().maximum()
+                )
+
+        except Exception:
+            pass
+
     
     def show_log_window(self):
         try:
             logpath = os.path.join(os.path.dirname(__file__), "QNetPlanner.log")
-            if os.path.exists(logpath):
-                with open(logpath, "r") as fh:
-                    tail = fh.read()[-8192:]
-                from qgis.PyQt.QtWidgets import QDialog, QTextEdit, QVBoxLayout # type: ignore
-                dlg = QDialog(self)
-                dlg.setWindowTitle("QNetPlanner Log")
-                te = QTextEdit()
-                te.setReadOnly(True)
-                te.setPlainText(tail)
-                v = QVBoxLayout()
-                v.addWidget(te)
-                dlg.setLayout(v)
-                dlg.resize(800, 400)
-                dlg.exec_()
-            else:
-                from qgis.PyQt.QtWidgets import QMessageBox # type: ignore
-                QMessageBox.information(self, "Log not found", f"Log file not found: {logpath}")
+
+            if not os.path.exists(logpath):
+                QMessageBox.information(
+                    self,
+                    "Log not found",
+                    f"Log file not found: {logpath}"
+                )
+                return
+
+            # ---------- Create dialog once ----------
+            if not hasattr(self, "_log_dialog") or self._log_dialog is None:
+                self._log_dialog = QDialog(self)
+                self._log_dialog.setWindowTitle("QNetPlanner Log")
+                self._log_dialog.setModal(False)
+
+                self._log_text = QTextEdit()
+                self._log_text.setReadOnly(True)
+
+                layout = QVBoxLayout()
+                layout.addWidget(self._log_text)
+                self._log_dialog.setLayout(layout)
+                self._log_dialog.resize(800, 400)
+
+                # Track log state
+                self._log_path = logpath
+                self._log_file_pos = 0
+
+                # Timer for live updates
+                self._log_timer = QTimer(self)
+                self._log_timer.setInterval(1000)  # 1 second
+                self._log_timer.timeout.connect(self._refresh_log_incremental)
+
+                # Stop timer when dialog closes
+                self._log_dialog.finished.connect(self._log_timer.stop)
+
+                # Load existing content once
+                with open(self._log_path, "r") as fh:
+                    text = fh.read()
+                    self._log_text.setPlainText(text)
+                    self._log_file_pos = fh.tell()
+
+            # ---------- Show & start updating ----------
+            self._log_timer.start()
+            self._log_dialog.show()
+            self._log_dialog.raise_()
+            self._log_dialog.activateWindow()
+
         except Exception as ex:
             logger.exception("Failed to open log window: %s", ex)
