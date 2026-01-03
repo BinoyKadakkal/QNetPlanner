@@ -9,11 +9,11 @@ Provides:
  Gitlab:
     https://gitlab.com/binoy194/QNetPlanner
 email:
-    binoy194@gmail.com, kavyask304@gmail.com
+    binoy194@gmail.com
+    kavyask304@gmail.com
 
-Author:
+Authors:
     Binoy C
-Contributers:
     Kavya S K
 """
 
