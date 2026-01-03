@@ -367,7 +367,6 @@ def compute_sensor_costs_for_selection(
             sensor_costs[sid] = None
             continue
 
-        logger.info(f"sensor parts:{parts}")
         combined = sum(p * (w / wsum) for p, w in parts)
         sensor_costs[sid] = float(round(combined, 6))
     
