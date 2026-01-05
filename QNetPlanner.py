@@ -65,17 +65,18 @@ class QNetPlanner:
         self.iface = iface
         self.plugin_dir = os.path.dirname(__file__)        
         self.action = None
-        self.dlg = None
-        logger.info("""
-\\]]==================================================================[[//
-\\]]   Q N E T P L A N N E R                                                                                                                      [[//
-\\]]   QGIS Network Planning & Optimization                                                                                  [[//
-\\]]==================================================================[[//
-""")
+        self.dlg = None        
 
     def initGui(self):
         try:
             init_logger()
+
+            logger.info("""
+\\]]==================================================================[[//
+\\]]   Q N E T P L A N N E R
+\\]]   QGIS Network Planning & Optimization
+\\]]==================================================================[[//
+""")
             icon_path = os.path.join(self.plugin_dir, "icon.png")
             if not os.path.exists(icon_path):
                 logger.warning("Icon file not found at %s", icon_path)
@@ -92,18 +93,7 @@ class QNetPlanner:
         try:
             if self.action:
                 self.iface.removeToolBarIcon(self.action)
-                self.iface.removePluginMenu("&QNetPlanner", self.action)
-
-        
-            for handler in logger.handlers:
-                if isinstance(handler, logging.FileHandler):
-                   handler.acquire()
-                   try:
-                        handler.stream.seek(0)
-                        handler.stream.truncate()
-                   finally:
-                        handler.release()
-
+                self.iface.removePluginMenu("&QNetPlanner", self.action)       
         except Exception:
             logger.exception("Error unloading QNetPlanner plugin")
 
