@@ -46,6 +46,15 @@ QNetPlanner is designed to run within the QGIS environment and relies on the fol
 - **Python** 3.8 or newer (provided by QGIS)  
 - **PuLP** ≥ 2.7 (Python library for optimization and linear programming)
 
+  PuLP may be installed using one of the following approaches:
+
+  - **Using QPIP (recommended):**  
+    Install the *QPIP* plugin from the QGIS Plugin Repository and use it to install the `pulp` package within the active QGIS environment.
+
+  - **Manual installation (advanced users):**  
+    Install PuLP directly into the Python environment associated with your QGIS installation.
+
+
 #### Optional system solvers
 For improved performance and reliability of the optimization process, it is recommended to have at least one of the following solvers installed on the system:
 
