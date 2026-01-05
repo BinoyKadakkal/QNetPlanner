@@ -277,9 +277,7 @@ class QNetPlanner:
             logger.info("User cancelled save dialog")
             return
 
-        # ---------------------------------------
         # Export viewsheds for SELECTED gateways 
-        # ---------------------------------------
         out_dir = os.path.dirname(out_path)
 
         try:
@@ -319,9 +317,8 @@ class QNetPlanner:
         for gid, s in list(assigned_map.items()):
             assigned_map[gid] = sorted(list(s))
 
-        # -----------------------
+
         # Normalize final cost dicts
-        # -----------------------
         # sensor_costs_flat: {gid: cost}
         final_sensor_costs = {}
         if sensor_costs_flat:
