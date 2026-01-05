@@ -98,7 +98,9 @@ class QNetPlanner:
             logger.exception("Error unloading QNetPlanner plugin")
 
     def run(self):
-        logger.info("QNetPlanner plugin run started")
+        logger.info("""
+        ============== QNetPlanner plugin run started ================
+        """)
         
         if self.dlg is None:
             self.dlg = QNetPlannerDialog(
@@ -389,6 +391,9 @@ class QNetPlanner:
             )
             QMessageBox.information(None, "QNetPlanner", f"Results saved to:\n{saved}")
             logger.info("Results saved to %s", saved)
+            logger.info("""
+            ================ C O M P L E T E D ================
+            """)
         except Exception as e:
             logger.exception("Failed to save results geojson: %s", e)
             QMessageBox.critical(None, "Save Failed", f"Failed to save results:\n{e}")
