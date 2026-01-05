@@ -1,4 +1,31 @@
+'''
+==========QNetPlanner - Viewshed module===========
+This module performs viewshed analysis using the GDAL viewshed tool and generates a sensor coverage map. 
+Prior to analysis, it verifies that the coordinate reference systems (CRS) of the input layers match the DEM. 
+If a mismatch is detected, the layers are automatically reprojected to ensure consistency. The module also 
+extracts cost values from the attribute table for use in subsequent processing.
+    Returns:
+      coverage_map: {gw_id: {stype: [global_sensor_id,...], ...}, ...}
+      reverse_sensor_map: {global_id: (stype, orig_feature_id)}
+      gateway_positions: {gw_id: (x,y)}
+      sensor_positions: {global_sensor_id: (x,y)}
+      viewshed_paths: {gw_id: path_to_vs.tif}
+      gateway_attr_costs: {gw_id: attr_cost (1..10) or None}
+      sensor_attr_costs: {global_sensor_id: attr_cost (1..10) or None}
+
+Gitlab:
+    https://gitlab.com/binoy194/QNetPlanner
+email:
+    binoy194@gmail.com
+    kavyask304@gmail.com
+
+Authors:
+    Binoy C
+    Kavya S K
+
+'''
 import os
+import tempfile
 from qgis.core import (
     QgsRasterLayer,
     QgsVectorLayer,
@@ -18,11 +45,9 @@ from pprint import pformat
 
 
 def reproject_if_needed(layer, target_crs):
-    """Reprojects a vector layer to match target CRS and logs attribute table."""
-
-    # Determine final layer
+    # Check CRS of vector files with DEM and reindex the id to start from 1
     if layer.crs() == target_crs:
-        logger.info("CRS matches target — reindexing feature IDs from 1")
+        logger.info(f"CRS of {layer.name()} matches DEM — reindexing feature IDs from 1")
 
         # Create new memory layer
         final_layer = QgsVectorLayer(
@@ -93,20 +118,7 @@ def safe_point_from_geometry(geom):
 
 
 def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
-    """
-    gateway_file: path to gateway vector layer
-    sensor_files_dict: {stype: [file1, file2, ...]}
-    dem_file: path to DEM raster
-
-    Returns:
-      coverage_map: {gw_id: {stype: [global_sensor_id,...], ...}, ...}
-      reverse_sensor_map: {global_id: (stype, orig_feature_id)}
-      gateway_positions: {gw_id: (x,y)}
-      sensor_positions: {global_sensor_id: (x,y)}
-      viewshed_paths: {gw_id: path_to_vs.tif}
-      gateway_attr_costs: {gw_id: attr_cost (1..10) or None}
-      sensor_attr_costs: {global_sensor_id: attr_cost (1..10) or None}
-    """
+    
     logger.info("=== Viewshed Analysis Started ===")
     logger.info(f"Gateway file: {gateway_file}")
     logger.info(f"Sensor files dict: {pformat(sensor_files_dict)}")
@@ -228,7 +240,7 @@ def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
         if obs_height is None:
             obs_height = 10.0
 
-        #maximum range of gateway
+        #maximum range of gateway: default 5000km
         gw_range=None
         for rg in gw.fields().names():
             if rg.lower() == "range":
@@ -243,11 +255,11 @@ def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
 
         logger.info("Processing gateway %s at (%.6f, %.6f) obs_height=%s", gw_id, x, y, obs_height)
 
-        out_path = f"/tmp/viewshed_{gw_id}.tif"
+        out_path = os.path.join(tempfile.gettempdir(), f"viewshed_{gw_id}.tif")
         params = {
             'INPUT': dem,
             'BAND': 1,
-            'OBSERVER': f"{x},{y}",
+            'OBSERVER': QgsPointXY(x, y),
             'OBSERVER_HEIGHT': float(obs_height),
             'TARGET_HEIGHT': 1.0,
             'MAX_DISTANCE': float(gw_range),
@@ -290,11 +302,10 @@ def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
                     logger.debug("Sensor %s at (%.6f,%.6f) outside DEM extent, skipping", sid, sx, sy)
                     continue
 
-                # Use provider.identify to sample the viewshed raster at the sensor point
                 ident = provider.identify(QgsPointXY(sx, sy), QgsRaster.IdentifyFormatValue)
                 if ident.isValid():
                     results = ident.results()  # dict: band_index -> value
-                    # GDAL viewshed typically uses 255 = visible, 0 = not visible
+                    # GDAL viewshed uses 255 = visible, 0 = not visible
                     # Accept any positive non-zero value as visible, but prefer 255
                     val = None
                     if isinstance(results, dict) and len(results) > 0:
