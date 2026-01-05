@@ -259,7 +259,7 @@ def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
         params = {
             'INPUT': dem,
             'BAND': 1,
-            'OBSERVER': f"{x},{y}",
+            'OBSERVER': QgsPointXY(x, y),,
             'OBSERVER_HEIGHT': float(obs_height),
             'TARGET_HEIGHT': 1.0,
             'MAX_DISTANCE': float(gw_range),
