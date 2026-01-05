@@ -38,15 +38,29 @@ The plugin prioritizes locations based on cost, elevation, and spatial coverage,
   - Coverage-based optimization problems
 
 --------------------------------------------------
+### Requirements
+
+QNetPlanner is designed to run within the QGIS environment and relies on the following components:
+
+- **QGIS** 3.22 LTR or newer  
+- **Python** 3.8 or newer (provided by QGIS)  
+- **PuLP** ≥ 2.7 (Python library for optimization and linear programming)
+
+#### Optional system solvers
+For improved performance and reliability of the optimization process, it is recommended to have at least one of the following solvers installed on the system:
+
+- **CBC (coin-or-cbc ≥ 2.10)** – recommended  
+- **GLPK (glpsol ≥ 5.0)**
+
+If no external solver is available, QNetPlanner will automatically fall back to PuLP’s bundled solver or a built-in greedy heuristic.
+
+#### GDAL
+GDAL is provided as part of the QGIS installation. No separate GDAL installation or configuration is required for QNetPlanner.
+
+----
 ### Installation
-#### Prerequisite
+Ensure that the requirements listed above are satisfied before proceeding with the installation.
 
-QNetPlanner requires the **PuLP** Python library for performing optimization tasks.  
-
-PuLP may be installed using one of the following approaches:
-
-- **Manual installation (advanced users):**  
-  Install PuLP directly into the Python environment associated with your QGIS installation.
 #### Method 1: Installation from ZIP
 1. Download the QNetPlanner plugin as a ZIP archive.
 
