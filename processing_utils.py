@@ -25,6 +25,7 @@ Authors:
 
 '''
 import os
+import tempfile
 from qgis.core import (
     QgsRasterLayer,
     QgsVectorLayer,
@@ -254,7 +255,7 @@ def run_viewshed_analysis(gateway_file, sensor_files_dict, dem_file):
 
         logger.info("Processing gateway %s at (%.6f, %.6f) obs_height=%s", gw_id, x, y, obs_height)
 
-        out_path = f"/tmp/viewshed_{gw_id}.tif"
+        out_path = os.path.join(tempfile.gettempdir(), f"viewshed_{gw_id}.tif")
         params = {
             'INPUT': dem,
             'BAND': 1,
