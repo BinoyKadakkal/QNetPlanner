@@ -1,13 +1,19 @@
 [general]
 name=QNetPlanner
-description=Optimizes IoT gateway and sensor placement using viewshed analysis and ILP optimization
-version=1.0
-qgisMinimumVersion=3.16
-license=GPL v3
-author=Binoy C, Kavya S Kutty
-email=binoy194@gmail.com
-about=This plugin calculates optimal gateway and sensor placement using DEM-based visibility and integer linear programming.
-category=Analysis
-icon=icon.png
+description=Network planning and optimization plugin with ILP and greedy fallback solvers
+version=1.0.0
+qgisMinimumVersion=3.22
+author=Binoy C, Kavya S K
+email=binoy194@gmail.com, kavyask304@gmail.com
 homepage=https://gitlab.com/binoy194/QNetPlanner
 tracker=https://gitlab.com/binoy194/QNetPlanner/issues
+repository=https://gitlab.com/binoy194/QNetPlanner
+category=Analysis
+tags=network planning,spatial optimization,integer linear programming,facility location analysis,decision support systems,infrastructure planning,sensor network design,gateway placement,operations research
+icon=icon.png
+experimental=False
+
+[dependencies]
+python_requires>=3.8
+external_dependencies=pulp>=2.7
+
