@@ -182,30 +182,59 @@ class QNetPlannerDialog(QDialog, FORM_CLASS):
         )
         
     def populate_gateway_layers(self):
+        # --- remember current selection ---
+        current_layer = self.gatewayLayerCombo.currentData()
+
+        self.gatewayLayerCombo.blockSignals(True)
         self.gatewayLayerCombo.clear()
+
         for layer in QgsProject.instance().mapLayers().values():
             if isinstance(layer, QgsVectorLayer) and layer.geometryType() == QgsWkbTypes.PointGeometry:
                 self.gatewayLayerCombo.addItem(layer.name(), layer)
 
+        # --- restore selection ---
+        if current_layer:
+            idx = self.gatewayLayerCombo.findData(current_layer)
+            if idx >= 0:
+                self.gatewayLayerCombo.setCurrentIndex(idx)
+
+        self.gatewayLayerCombo.blockSignals(False)
+
     def _populate_sensor_layer_combo(self, combo):
-        """
-        Populate a QComboBox with available point vector layers
-        for sensor selection.
-        """
+        current_layer = combo.currentData()
+
+        combo.blockSignals(True)
         combo.clear()
 
         for layer in QgsProject.instance().mapLayers().values():
-            if isinstance(layer, QgsVectorLayer):
-                if layer.geometryType() == QgsWkbTypes.PointGeometry:
-                    combo.addItem(layer.name(), layer)
+            if isinstance(layer, QgsVectorLayer) and layer.geometryType() == QgsWkbTypes.PointGeometry:
+                combo.addItem(layer.name(), layer)
+
+        if current_layer:
+            idx = combo.findData(current_layer)
+            if idx >= 0:
+                combo.setCurrentIndex(idx)
+
+        combo.blockSignals(False)
 
         logger.debug("Sensor layer combo populated with %d layers", combo.count())
 
     def populate_dem_layers(self):
+        current_layer = self.demLayerCombo.currentData()
+
+        self.demLayerCombo.blockSignals(True)
         self.demLayerCombo.clear()
+
         for layer in QgsProject.instance().mapLayers().values():
             if isinstance(layer, QgsRasterLayer):
                 self.demLayerCombo.addItem(layer.name(), layer)
+
+        if current_layer:
+            idx = self.demLayerCombo.findData(current_layer)
+            if idx >= 0:
+                self.demLayerCombo.setCurrentIndex(idx)
+
+        self.demLayerCombo.blockSignals(False)
       
     def add_sensor_type_row(self):
         row = self.sensorTable.rowCount()

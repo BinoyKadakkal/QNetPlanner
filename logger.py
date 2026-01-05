@@ -8,14 +8,20 @@ LOG_FILE = os.path.join(os.path.dirname(__file__), "QNetPlanner.log")
 logger = logging.getLogger("QNetPlannerLogger")
 logger.setLevel(logging.DEBUG)
 
-# File handler
-fh = logging.FileHandler(LOG_FILE)
-fh.setLevel(logging.DEBUG)
+def init_logger():
+    if logger.handlers:
+        return logger
 
-# Log format
-formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
-fh.setFormatter(formatter)
+    # File handler
+    fh = logging.FileHandler(LOG_FILE)
+    fh.setLevel(logging.DEBUG)
 
-# Add handler only once (avoid duplicates)
-if not logger.handlers:
-    logger.addHandler(fh)
+    # Log format
+    formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+    fh.setFormatter(formatter)
+
+    # Add handler only once (avoid duplicates)
+    if not logger.handlers:
+        logger.addHandler(fh)
+
+    return logger

@@ -21,7 +21,7 @@ from .QNetPlanner_dialog import QNetPlannerDialog
 from .processing_utils import run_viewshed_analysis, reproject_if_needed
 from .costs import compute_all_costs_pipeline
 from .optimization import generalized_optimizer
-from .logger import logger
+from .logger import logger, init_logger
 from qgis.core import QgsRasterLayer
 
 from .io_utils import save_results_geojson
@@ -75,6 +75,7 @@ class QNetPlanner:
 
     def initGui(self):
         try:
+            init_logger()
             icon_path = os.path.join(self.plugin_dir, "icon.png")
             if not os.path.exists(icon_path):
                 logger.warning("Icon file not found at %s", icon_path)
