@@ -22,7 +22,7 @@ from .processing_utils import run_viewshed_analysis, reproject_if_needed
 from .costs import compute_all_costs_pipeline
 from .optimization import generalized_optimizer
 from .logger import logger
-
+from qgis.core import QgsRasterLayer
 
 from .io_utils import save_results_geojson
 import shutil
@@ -119,7 +119,7 @@ class QNetPlanner:
         self.dlg.raise_()
         self.dlg.activateWindow()        
    
-    def execute(self, dlg):
+    def execute(self, dlg, parent=None):
         # Gather inputs from dialog
         gateway_file = None
         dem_file = None
@@ -167,7 +167,13 @@ class QNetPlanner:
             logger.error("DEM failed to load: %s", dem_file)
             return
          
-        
+        if dem.crs().isGeographic():
+            QMessageBox.critical(parent,
+            "Invalid DEM CRS",
+            "The selected DEM uses a geographic CRS (degrees).\n\n"
+            "Viewshed analysis requires a projected CRS (meters).\n\n"
+            "Please reproject the DEM before proceeding.")
+            return
         
         # Run viewshed analysis
         logger.info("Starting viewshed analysis...")
