@@ -3,7 +3,7 @@ name=QNetPlanner
 description=Network planning and optimization plugin with ILP and greedy fallback solvers
 version=1.0.0
 qgisMinimumVersion=3.22
-author=Binoy C, Kavya S K
+author=Binoy C Kavya S K
 email=binoy194@gmail.com, kavyask304@gmail.com
 homepage=https://gitlab.com/binoy194/QNetPlanner
 tracker=https://gitlab.com/binoy194/QNetPlanner/issues
@@ -12,8 +12,8 @@ category=Analysis
 tags=network planning,spatial optimization,integer linear programming,facility location analysis,decision support systems,infrastructure planning,sensor network design,gateway placement,operations research
 icon=icon.png
 experimental=False
+about=QNetPlanner is a QGIS plugin for GIS-based network planning and spatial optimization. It enables optimal selection of gateways and sensors using integer linear programming with a greedy fallback solver, incorporating terrain, distance, and cost-based decision criteria. Designed for IoT, wireless sensor networks, and infrastructure planning, the plugin integrates seamlessly with QGIS workflows. Future releases will extend the platform with radio-frequency simulation and advanced decision-making intelligence.
 
 [dependencies]
 python_requires>=3.8
 external_dependencies=pulp>=2.7
-
