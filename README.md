@@ -115,7 +115,7 @@ It further guarantees continued access to a free and open-source version of the 
 ---
 ### Support
 If you need assistance, you can reach us through the following channels:
-- Refer to the QNetPlanner documentation for detailed guidance and usage instructions
+- Refer to the [QNetPlanner Documentation](https://gitlab.com/binoy194/QNetPlanner/-/wikis/home) for detailed guidance and usage instructions
 
 - Submit questions, bug reports, feature requests, or enhancement suggestions via GitLab Issues:
   [Report an Issue](https://gitlab.com/binoy194/QNetPlanner/-/issues)
