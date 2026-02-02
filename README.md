@@ -84,7 +84,7 @@ Ensure that the requirements listed above are satisfied before proceeding with t
 For development or testing purposes:
 
 ```bash
-git clone git@gitlab.com:binoy194/QNetPlanner.git
+git clone git@github.com:BinoyKadakkal/QNetPlanner.git
 ```
 ---
 ### Usage
@@ -115,10 +115,10 @@ It further guarantees continued access to a free and open-source version of the 
 ---
 ### Support
 If you need assistance, you can reach us through the following channels:
-- Refer to the [QNetPlanner Documentation](https://gitlab.com/binoy194/QNetPlanner/-/wikis/home) for detailed guidance and usage instructions
+- Refer to the [QNetPlanner Documentation](https://github.com/BinoyKadakkal/QNetPlanner/wiki) for detailed guidance and usage instructions
 
 - Submit questions, bug reports, feature requests, or enhancement suggestions via GitLab Issues:
-  [Report an Issue](https://gitlab.com/binoy194/QNetPlanner/-/issues)
+  [Report an Issue](https://github.com/BinoyKadakkal/QNetPlanner/issues)
 
 - Contact the development team directly at: [binoy194@gmail.com](mailto:binoy194@gmail.com) ; 
 [kavyask304@gmail.com](mailto:kavyask304@gmail.com)
